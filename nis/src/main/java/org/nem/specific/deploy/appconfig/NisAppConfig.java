@@ -1,6 +1,6 @@
 package org.nem.specific.deploy.appconfig;
 
-import java.io.IOException;
+import java.io.*;
 import java.util.*;
 import java.util.function.*;
 import javax.sql.DataSource;
@@ -66,6 +66,11 @@ public class NisAppConfig {
 
 	private static final int MAX_AUDIT_HISTORY_SIZE = 50;
 
+	/**
+	 * The Flyway history table name used since Flyway 3 (Flyway 5+ defaults to flyway_schema_history).
+	 */
+	public static final String FLYWAY_HISTORY_TABLE = "schema_version";
+
 	@Bean
 	protected AuditCollection outgoingAudits() {
 		return this.createAuditCollection();
@@ -91,6 +96,8 @@ public class NisAppConfig {
 		final String jdbcUrl = prop.getProperty("jdbc.url").replace("${nem.folder}", nemFolder).replace("${nem.network}",
 				configuration.getNetworkName());
 
+		checkDatabaseIsConverted(jdbcUrl);
+
 		final DriverManagerDataSource dataSource = new DriverManagerDataSource();
 		dataSource.setDriverClassName(prop.getProperty("jdbc.driverClassName"));
 		dataSource.setUrl(jdbcUrl);
@@ -99,17 +106,30 @@ public class NisAppConfig {
 		return dataSource;
 	}
 
+	/**
+	 * Fails when the database is still a .h2.db file (created before NIS 0.6.98), which H2 2.x ignores: it would create an empty .mv.db
+	 * next to it and NIS would resync from the nemesis block.
+	 *
+	 * @param jdbcUrl The H2 JDBC url.
+	 */
+	static void checkDatabaseIsConverted(final String jdbcUrl) {
+		// jdbc:h2:<database path>;<settings>
+		final String databasePath = jdbcUrl.substring("jdbc:h2:".length()).split(";", 2)[0];
+		if (new File(databasePath + ".h2.db").exists() && !new File(databasePath + ".mv.db").exists()) {
+			throw new IllegalStateException(String.format(
+					"%s.h2.db was written by NIS 0.6.102 or earlier and H2 2.x cannot open it; convert it with migrate-h2.sh before starting NIS",
+					databasePath));
+		}
+	}
+
 	@Bean(initMethod = "migrate")
 	public Flyway flyway() throws IOException {
 		final Properties prop = new Properties();
 		prop.load(NisAppConfig.class.getClassLoader().getResourceAsStream("db.properties"));
 
-		final org.flywaydb.core.Flyway flyway = new Flyway();
-		flyway.setDataSource(this.dataSource());
-		flyway.setClassLoader(NisAppConfig.class.getClassLoader());
-		flyway.setLocations(prop.getProperty("flyway.locations"));
-		flyway.setValidateOnMigrate(Boolean.valueOf(prop.getProperty("flyway.validate")));
-		return flyway;
+		return Flyway.configure(NisAppConfig.class.getClassLoader()).dataSource(this.dataSource())
+				.locations(prop.getProperty("flyway.locations")).table(FLYWAY_HISTORY_TABLE)
+				.validateOnMigrate(Boolean.parseBoolean(prop.getProperty("flyway.validate"))).load();
 	}
 
 	@Bean
