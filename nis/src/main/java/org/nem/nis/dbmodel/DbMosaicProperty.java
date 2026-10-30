@@ -18,6 +18,10 @@ public class DbMosaicProperty {
 	private DbMosaicDefinition mosaicDefinition;
 
 	private String name;
+
+	// VALUE is a keyword in H2 2.x; quote it so a jdbc url without NON_KEYWORDS=VALUE (e.g. an operator's db.properties from 0.6.102) still
+	// works
+	@Column(name = "`VALUE`")
 	private String value;
 
 	public Long getId() {

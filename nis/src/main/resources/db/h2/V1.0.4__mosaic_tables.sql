@@ -36,7 +36,7 @@ ALTER TABLE public.mosaicproperties ADD
 CREATE TABLE IF NOT EXISTS `mosaicdefinitioncreationtransactions` (
   `blockId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,
@@ -75,7 +75,7 @@ ALTER TABLE public.mosaicdefinitioncreationtransactions ADD
 CREATE TABLE IF NOT EXISTS `mosaicsupplychanges` (
   `blockId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,

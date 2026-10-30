@@ -66,6 +66,11 @@ public class NisAppConfig {
 
 	private static final int MAX_AUDIT_HISTORY_SIZE = 50;
 
+	/**
+	 * The Flyway history table name used since Flyway 3 (Flyway 5+ defaults to flyway_schema_history).
+	 */
+	public static final String FLYWAY_HISTORY_TABLE = "schema_version";
+
 	@Bean
 	protected AuditCollection outgoingAudits() {
 		return this.createAuditCollection();
@@ -104,12 +109,9 @@ public class NisAppConfig {
 		final Properties prop = new Properties();
 		prop.load(NisAppConfig.class.getClassLoader().getResourceAsStream("db.properties"));
 
-		final org.flywaydb.core.Flyway flyway = new Flyway();
-		flyway.setDataSource(this.dataSource());
-		flyway.setClassLoader(NisAppConfig.class.getClassLoader());
-		flyway.setLocations(prop.getProperty("flyway.locations"));
-		flyway.setValidateOnMigrate(Boolean.valueOf(prop.getProperty("flyway.validate")));
-		return flyway;
+		return Flyway.configure(NisAppConfig.class.getClassLoader()).dataSource(this.dataSource())
+				.locations(prop.getProperty("flyway.locations")).table(FLYWAY_HISTORY_TABLE)
+				.validateOnMigrate(Boolean.parseBoolean(prop.getProperty("flyway.validate"))).load();
 	}
 
 	@Bean

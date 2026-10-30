@@ -77,6 +77,55 @@ nis.mosaicRedefinitionForkHeight = 1
 EOF
 ```
 
+## Upgrading from NIS 0.6.102 or earlier
+
+Unpack the new package into an empty directory instead of over the old one.
+The libraries changed, and NIS loads every jar in `libs/`, so old jars left next to the new ones break it.
+Then copy your `nis/config-user.properties` from the old directory.
+
+### Upgrading the database
+
+NIS 0.6.102 and earlier store the chain in an H2 1.4.200 database. Newer releases use H2 2.x, which cannot open the old file, so NIS fails to start on it.
+Databases created before NIS 0.6.98 (which used H2 1.3) are a `.h2.db` file instead of `.mv.db`; H2 1.4.200 kept using that file, so long-running nodes may still have one.
+NIS does **not** fail on an unconverted `.h2.db`: H2 2.x ignores it, creates a new empty `.mv.db` next to it, and NIS resyncs from the nemesis block. If that happened, stop NIS, delete the new `.mv.db`, and run the script.
+Convert the database once before starting the new version. Alternatively, delete the `nis/data` folder and let NIS resync from scratch.
+
+The `migrate-h2.sh` script exports the database with H2 1.4.200 and imports it with H2 2.x.
+It also updates the Flyway schema history table to the format the new Flyway version expects, and checks that the chain height is the same before and after.
+A testnet database at height 848,378 (286 MB) converts in about 15 seconds.
+
+1. Stop NIS. The script must be the only process using the database.
+2. Make sure there is free disk space of about twice the size of the `.mv.db` (or `.h2.db`) file, for the compressed export and the new database.
+3. Run the script as the user that runs NIS (it refuses a database file owned by another user, so the new file keeps the same owner), with the database path **without** the `.mv.db` or `.h2.db` extension. By default the database is `nis5_<network>` in `~/nem/nis/data`.
+
+   From a release package (the script finds the H2 jars in `migration/` and `libs/` next to it):
+
+   ```bash
+   ./migrate-h2.sh ~/nem/nis/data/nis5_mainnet
+   ```
+
+   From a source build, after `mvn package` (which places both H2 jars under `nis/target`):
+
+   ```bash
+   cp infra/package/migrate-h2.sh nis/target/
+   nis/target/migrate-h2.sh ~/nem/nis/data/nis5_mainnet
+   ```
+
+   With Docker, run the script from the new image with the data volume mounted:
+
+   ```bash
+   docker run --rm -v <data dir>:/home/nem/nem --entrypoint /app/migrate-h2.sh <image> /home/nem/nem/nis/data/nis5_mainnet
+   ```
+
+   If the database files are not owned by the image's `nem` user, add `--user <owner uid>` to `docker run`.
+
+4. Start the new NIS. Once it has started and loaded the chain, delete the backup `nis5_mainnet.mv.db.h2-1.4.200.bak` (or `nis5_mainnet.h2.db.h2-1.4.200.bak`).
+
+The script imports into a temporary database and only renames the original at the end, after the height check, so if any step fails or the script is interrupted the original database stays in place; the next run deletes the temporary files.
+It refuses to run on a database that is already converted.
+To roll back after a successful run, stop NIS, delete the new `.mv.db`, and rename the `.bak` file back to its original name (`.mv.db` or `.h2.db`).
+Opening the database with H2 1.4.200 adds data to the file, so the backup is not byte-identical to the original, but it is a valid 1.4.200 database that NIS 0.6.102 can still use.
+
 ## Contributing
 
 Before contributing please [read the CONTRIBUTING instructions](CONTRIBUTING.md).
