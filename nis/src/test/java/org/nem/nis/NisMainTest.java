@@ -32,6 +32,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @ContextConfiguration(classes = TestConf.class)
 @RunWith(SpringJUnit4ClassRunner.class)
+@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
 public class NisMainTest {
 	private static final PrivateKey TEST_ADDRESS1_PK = PrivateKey
 			.fromHexString("a19b6703da86ea9b09fba1d1f5be83f0f77dae11d946d4b4175845225e0254d0");

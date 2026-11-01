@@ -1,6 +1,5 @@
 package org.nem.nis.dao.mappers;
 
-import java.math.BigInteger;
 import java.util.HashSet;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
@@ -78,16 +77,16 @@ public class MosaicDefinitionRawToDbModelMappingTest {
 
 		private Object[] createRaw(final boolean hasFee) {
 			final Object[] raw = new Object[9];
-			raw[0] = BigInteger.valueOf(123L); // id
-			raw[1] = BigInteger.valueOf(this.creatorId); // creator id
+			raw[0] = Long.valueOf(123L); // id
+			raw[1] = Long.valueOf(this.creatorId); // creator id
 			raw[2] = "Alice's vouchers"; // name
 			raw[3] = "precious vouchers"; // description
 			raw[4] = "alice.voucher"; // namespace id
 			if (hasFee) {
 				raw[5] = 1; // fee type
-				raw[6] = BigInteger.valueOf(this.recipientId); // fee recipient id
-				raw[7] = BigInteger.valueOf(234L); // fee db mosaic id
-				raw[8] = BigInteger.valueOf(345L); // fee quantity
+				raw[6] = Long.valueOf(this.recipientId); // fee recipient id
+				raw[7] = Long.valueOf(234L); // fee db mosaic id
+				raw[8] = Long.valueOf(345L); // fee quantity
 			}
 			return raw;
 		}

@@ -2,7 +2,6 @@ package org.nem.nis.controller;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import javax.validation.Valid;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
 import org.nem.core.model.ncc.*;
@@ -14,6 +13,7 @@ import org.nem.nis.controller.viewmodels.AccountImportanceViewModel;
 import org.nem.nis.harvesting.*;
 import org.nem.nis.service.AccountIo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -43,7 +43,7 @@ public class AccountController {
 	 */
 	@RequestMapping(value = "/account/unlock", method = RequestMethod.POST)
 	@ClientApi
-	public void accountUnlock(@Valid @RequestBody final PrivateKey privateKey) {
+	public void accountUnlock(@Validated @RequestBody final PrivateKey privateKey) {
 		final KeyPair keyPair = new KeyPair(privateKey);
 		final Account account = new Account(keyPair);
 		final UnlockResult result = this.unlockedAccounts.addUnlockedAccount(account);
@@ -60,7 +60,7 @@ public class AccountController {
 	 */
 	@RequestMapping(value = "/account/lock", method = RequestMethod.POST)
 	@ClientApi
-	public void accountLock(@Valid @RequestBody final PrivateKey privateKey) {
+	public void accountLock(@Validated @RequestBody final PrivateKey privateKey) {
 		final Account account = new Account(new KeyPair(privateKey));
 		this.unlockedAccounts.removeUnlockedAccount(account);
 	}
@@ -89,7 +89,7 @@ public class AccountController {
 	@RequestMapping(value = "/local/account/isunlocked", method = RequestMethod.POST)
 	@TrustedApi
 	@ClientApi
-	public String isAccountUnlocked(@Valid @RequestBody final PrivateKey privateKey) {
+	public String isAccountUnlocked(@Validated @RequestBody final PrivateKey privateKey) {
 		return this.isAccountUnlocked(Address.fromPublicKey(new KeyPair(privateKey).getPublicKey()));
 	}
 

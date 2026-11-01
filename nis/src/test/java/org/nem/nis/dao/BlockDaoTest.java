@@ -6,7 +6,6 @@ import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.hibernate.*;
-import org.hibernate.type.LongType;
 import org.junit.*;
 import org.junit.experimental.runners.Enclosed;
 import org.junit.runner.RunWith;
@@ -33,6 +32,7 @@ public class BlockDaoTest {
 
 	@ContextConfiguration(classes = TestConf.class)
 	@RunWith(SpringJUnit4ClassRunner.class)
+	@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
 	private static abstract class Base {
 		@Autowired
 		protected AccountDao accountDao;
@@ -168,6 +168,54 @@ public class BlockDaoTest {
 			for (final DbBlock block : blocks) {
 				MatcherAssert.assertThat(this.blockDao.findByHeight(new BlockHeight(block.getHeight())), IsNull.notNullValue());
 			}
+		}
+
+		@Test
+		public void savingBlocksMappedWithSharedLookupSavesEachAccountOnce() {
+			// Arrange: like the production mapper, reuse one lookup (and its account cache) for all blocks
+			final AccountDaoLookup accountDaoLookup = new AccountDaoLookupAdapter(this.accountDao);
+			final Account harvester = Utils.generateRandomAccount();
+
+			// Act:
+			this.blockDao.save(toDbModel(this.createTestEmptyBlock(harvester, 123, 0), accountDaoLookup));
+			this.blockDao.save(toDbModel(this.createTestEmptyBlock(harvester, 124, 1), accountDaoLookup));
+
+			// Assert:
+			MatcherAssert.assertThat(this.countAccounts(harvester.getAddress()), IsEqual.equalTo(1L));
+		}
+
+		@Test
+		public void savingBlockStoresPublicKeyLearnedAfterAccountWasSaved() {
+			// Arrange: the recipient is first saved without a public key, which it reveals later by harvesting
+			final AccountDaoLookup accountDaoLookup = new AccountDaoLookupAdapter(this.accountDao);
+			final Account harvester = Utils.generateRandomAccount();
+			final Account recipient = Utils.generateRandomAccount();
+			final Account recipientWithoutPublicKey = new Account(Address.fromEncoded(recipient.getAddress().getEncoded()));
+
+			final Block block = new Block(harvester, Hash.ZERO, Hash.ZERO, new TimeInstant(123), new BlockHeight(123));
+			final Transaction transfer = new TransferTransaction(new TimeInstant(100), harvester, recipientWithoutPublicKey,
+					Amount.fromNem(1), null);
+			transfer.sign();
+			block.addTransaction(transfer);
+			block.sign();
+			this.blockDao.save(toDbModel(block, accountDaoLookup));
+
+			// Sanity:
+			final String encodedAddress = recipient.getAddress().getEncoded();
+			MatcherAssert.assertThat(this.accountDao.getAccountByPrintableAddress(encodedAddress).getPublicKey(), IsNull.nullValue());
+
+			// Act:
+			this.blockDao.save(toDbModel(this.createTestEmptyBlock(recipient, 124, 1), accountDaoLookup));
+
+			// Assert:
+			MatcherAssert.assertThat(this.accountDao.getAccountByPrintableAddress(encodedAddress).getPublicKey(),
+					IsEqual.equalTo(recipient.getAddress().getPublicKey()));
+			MatcherAssert.assertThat(this.countAccounts(recipient.getAddress()), IsEqual.equalTo(1L));
+		}
+
+		private long countAccounts(final Address address) {
+			return this.session.createQuery("select count(*) from DbAccount a where a.printableKey = :key", Long.class)
+					.setParameter("key", address.getEncoded()).uniqueResult();
 		}
 
 		// endregion
@@ -414,8 +462,7 @@ public class BlockDaoTest {
 
 		private long getScanCount(final String tableName) {
 			final Session session = this.sessionFactory.openSession();
-			final Long count = (Long) session.createNativeQuery("SELECT COUNT(*) as count FROM " + tableName)
-					.addScalar("count", LongType.INSTANCE).uniqueResult();
+			final Long count = session.createNativeQuery("SELECT COUNT(*) as count FROM " + tableName, Long.class).uniqueResult();
 			session.clear();
 			session.close();
 			return count;

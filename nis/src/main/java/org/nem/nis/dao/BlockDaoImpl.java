@@ -5,8 +5,7 @@ import java.util.function.*;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import org.hibernate.*;
-import org.hibernate.query.Query;
-import org.hibernate.type.LongType;
+import org.hibernate.query.*;
 import org.nem.core.crypto.HashChain;
 import org.nem.core.model.*;
 import org.nem.core.model.mosaic.MosaicId;
@@ -43,7 +42,8 @@ public class BlockDaoImpl implements BlockDao {
 	}
 
 	private void saveSingleBlock(final DbBlock block) {
-		this.getCurrentSession().saveOrUpdate(block);
+		this.saveAccounts(block);
+		this.getCurrentSession().persist(block);
 		this.addToMosaicIdsCache(block);
 
 		final ArrayList<DbMultisigSend> sendList = new ArrayList<>(100);
@@ -68,11 +68,38 @@ public class BlockDaoImpl implements BlockDao {
 		}
 
 		for (final DbMultisigSend send : sendList) {
-			this.getCurrentSession().saveOrUpdate(send);
+			this.getCurrentSession().persist(send);
 		}
 
 		for (final DbMultisigReceive receive : receiveList) {
-			this.getCurrentSession().saveOrUpdate(receive);
+			this.getCurrentSession().persist(receive);
+		}
+	}
+
+	/**
+	 * Saves the accounts referenced by the block (the associations that cascaded SAVE_UPDATE before Hibernate 7 removed it).<br>
+	 * The accounts are not cascaded because the account cache of AccountDaoLookupAdapter hands over accounts saved in an earlier session,
+	 * which persist rejects. So, like saveOrUpdate, new accounts are persisted, which sets the id of the cached instance, and known
+	 * accounts are merged, which stores a public key learned since they were saved.
+	 *
+	 * @param block The block.
+	 */
+	private void saveAccounts(final DbBlock block) {
+		// identity set because new accounts have no id yet and DbAccount equality compares ids
+		final Set<DbAccount> accounts = Collections.newSetFromMap(new IdentityHashMap<>());
+		accounts.add(block.getHarvester());
+		accounts.add(block.getLessor());
+		for (final TransactionRegistry.Entry<? extends AbstractBlockTransfer, ?> entry : TransactionRegistry.iterate()) {
+			BlockLoader.collectAccountsFromTransaction(block, entry, accounts);
+		}
+
+		accounts.remove(null);
+		for (final DbAccount account : accounts) {
+			if (null == account.getId()) {
+				this.getCurrentSession().persist(account);
+			} else {
+				this.getCurrentSession().merge(account);
+			}
 		}
 	}
 
@@ -139,7 +166,7 @@ public class BlockDaoImpl implements BlockDao {
 	@Override
 	@Transactional(readOnly = true)
 	public Long count() {
-		return (Long) this.getCurrentSession().createQuery("select count (*) from DbBlock").uniqueResult();
+		return this.getCurrentSession().createQuery("select count (*) from DbBlock", Long.class).uniqueResult();
 	}
 
 	// region find*
@@ -201,12 +228,11 @@ public class BlockDaoImpl implements BlockDao {
 		final String queryString = "((SELECT b.* FROM blocks b WHERE height<:height AND harvesterId=:accountId limit :limit) UNION "
 				+ "(SELECT b.* FROM blocks b WHERE height<:height AND harvestedInName=:accountId limit :limit)) "
 				+ "ORDER BY height DESC limit :limit";
-		final Query<?> query = this.getCurrentSession().createNativeQuery(queryString) // preserve-newline
-				.addEntity(DbBlock.class) // preserve-newline
+		final Query<DbBlock> query = this.getCurrentSession().createNativeQuery(queryString, DbBlock.class) // preserve-newline
 				.setParameter("height", height) // preserve-newline
 				.setParameter("accountId", accountId) // preserve-newline
 				.setParameter("limit", limit);
-		return HibernateUtils.listAndCast(query);
+		return query.list();
 	}
 
 	private Long getAccountId(final Account account) {
@@ -259,7 +285,7 @@ public class BlockDaoImpl implements BlockDao {
 		this.dropMosaicDefinitionCreationTransactions(blockHeight);
 		this.dropTransfers(blockHeight, "DbMosaicSupplyChangeTransaction", "MosaicSupplyChanges", v -> {
 		});
-		final Query<?> query = this.getCurrentSession().createQuery("delete from DbBlock a where a.height > :height") // preserve-newline
+		final MutationQuery query = this.getCurrentSession().createMutationQuery("delete from DbBlock a where a.height > :height") // preserve-newline
 				.setParameter("height", blockHeight.getRaw());
 		query.executeUpdate();
 		this.sessionFactory.getCurrentSession().flush();
@@ -270,8 +296,8 @@ public class BlockDaoImpl implements BlockDao {
 		this.dropTransfers(blockHeight, "DbTransferTransaction", "Transfers", transactionsToDelete -> {
 			// TODO 20151124 J-B: consider refactoring into createDeleteQuery("DbMosaic", "transferTransaction.id", transactions)
 			final MinMaxLong minMaxLong = getMinMax(transactionsToDelete);
-			Query<?> preQuery = this.getCurrentSession()
-					.createQuery("delete from DbMosaic m where m.transferTransaction.id >= :min AND transferTransaction.id <= :max")
+			MutationQuery preQuery = this.getCurrentSession()
+					.createMutationQuery("delete from DbMosaic m where m.transferTransaction.id >= :min AND transferTransaction.id <= :max")
 					.setParameter("min", minMaxLong.min) // preserve-newline
 					.setParameter("max", minMaxLong.max);
 			preQuery.executeUpdate();
@@ -281,18 +307,18 @@ public class BlockDaoImpl implements BlockDao {
 	private void dropMultisigTransactions(final BlockHeight blockHeight) {
 		this.dropTransfers(blockHeight, "DbMultisigTransaction", "MultisigTransactions", transactionsToDelete -> {
 			final MinMaxLong minMaxLong = getMinMax(transactionsToDelete);
-			Query<?> preQuery = this.getCurrentSession().createQuery(
+			MutationQuery preQuery = this.getCurrentSession().createMutationQuery(
 					"delete from DbMultisigSignatureTransaction m where m.multisigTransaction.id >= :min AND m.multisigTransaction.id <= :max")
 					.setParameter("min", minMaxLong.min) // preserve-newline
 					.setParameter("max", minMaxLong.max);
 			preQuery.executeUpdate();
 			preQuery = this.getCurrentSession()
-					.createQuery("delete from DbMultisigSend s where s.transactionId >= :min AND s.transactionId <= :max")
+					.createMutationQuery("delete from DbMultisigSend s where s.transactionId >= :min AND s.transactionId <= :max")
 					.setParameter("min", minMaxLong.min) // preserve-newline
 					.setParameter("max", minMaxLong.max);
 			preQuery.executeUpdate();
 			preQuery = this.getCurrentSession()
-					.createQuery("delete from DbMultisigReceive r where r.transactionId >= :min AND r.transactionId <= :max")
+					.createMutationQuery("delete from DbMultisigReceive r where r.transactionId >= :min AND r.transactionId <= :max")
 					.setParameter("min", minMaxLong.min) // preserve-newline
 					.setParameter("max", minMaxLong.max);
 			preQuery.executeUpdate();
@@ -304,21 +330,21 @@ public class BlockDaoImpl implements BlockDao {
 		this.dropTransfers(blockHeight, "DbMultisigAggregateModificationTransaction", "MultisigSignerModifications",
 				transactionsToDelete -> {
 					final MinMaxLong minMaxLong = getMinMax(transactionsToDelete);
-					Query<?> preQuery = this.getCurrentSession().createQuery(
+					MutationQuery preQuery = this.getCurrentSession().createMutationQuery(
 							"delete from DbMultisigModification m where m.multisigAggregateModificationTransaction.id >= :min AND m.multisigAggregateModificationTransaction.id <= :max")
 							.setParameter("min", minMaxLong.min) // preserve-newline
 							.setParameter("max", minMaxLong.max);
 					preQuery.executeUpdate();
-					preQuery = this.getCurrentSession().createQuery(
-							"select tx.multisigMinCosignatoriesModification.id from DbMultisigAggregateModificationTransaction tx where tx.id >= :min AND tx.id <= :max")
-							.setParameter("min", minMaxLong.min) // preserve-newline
+					final Query<Long> idsQuery = this.getCurrentSession().createQuery(
+							"select tx.multisigMinCosignatoriesModification.id from DbMultisigAggregateModificationTransaction tx where tx.id >= :min AND tx.id <= :max",
+							Long.class).setParameter("min", minMaxLong.min) // preserve-newline
 							.setParameter("max", minMaxLong.max);
-					minCosignatoriesModificationIds.addAll(HibernateUtils.listAndCast(preQuery));
+					minCosignatoriesModificationIds.addAll(idsQuery.list());
 				});
 
 		final MinMaxLong minMaxLong = getMinMax(minCosignatoriesModificationIds);
-		final Query<?> deleteQuery = this.getCurrentSession()
-				.createQuery("delete from DbMultisigMinCosignatoriesModification t where t.id >= :min AND t.id <= :max")
+		final MutationQuery deleteQuery = this.getCurrentSession()
+				.createMutationQuery("delete from DbMultisigMinCosignatoriesModification t where t.id >= :min AND t.id <= :max")
 				.setParameter("min", minMaxLong.min) // preserve-newline
 				.setParameter("max", minMaxLong.max);
 		deleteQuery.executeUpdate();
@@ -328,16 +354,17 @@ public class BlockDaoImpl implements BlockDao {
 		final List<Long> namespaceIds = new ArrayList<>();
 		this.dropTransfers(blockHeight, "DbProvisionNamespaceTransaction", "NamespaceProvisions", transactionsToDelete -> {
 			final MinMaxLong minMaxLong = getMinMax(transactionsToDelete);
-			final Query<?> preQuery = this.getCurrentSession()
-					.createQuery("select tx.namespace.id from DbProvisionNamespaceTransaction tx where tx.id >= :min AND tx.id <= :max")
+			final Query<Long> preQuery = this.getCurrentSession()
+					.createQuery("select tx.namespace.id from DbProvisionNamespaceTransaction tx where tx.id >= :min AND tx.id <= :max",
+							Long.class)
 					.setParameter("min", minMaxLong.min) // preserve-newline
 					.setParameter("max", minMaxLong.max);
-			namespaceIds.addAll(HibernateUtils.listAndCast(preQuery));
+			namespaceIds.addAll(preQuery.list());
 		});
 
 		final MinMaxLong minMaxLong = getMinMax(namespaceIds);
-		final Query<?> deleteQuery = this.getCurrentSession().createQuery("delete from DbNamespace t where t.id >= :min AND t.id <= :max")
-				.setParameter("min", minMaxLong.min) // preserve-newline
+		final MutationQuery deleteQuery = this.getCurrentSession()
+				.createMutationQuery("delete from DbNamespace t where t.id >= :min AND t.id <= :max").setParameter("min", minMaxLong.min) // preserve-newline
 				.setParameter("max", minMaxLong.max);
 		deleteQuery.executeUpdate();
 	}
@@ -348,26 +375,27 @@ public class BlockDaoImpl implements BlockDao {
 		this.dropTransfers(blockHeight, "DbMosaicDefinitionCreationTransaction", "MosaicDefinitionCreationTransactions",
 				transactionsToDelete -> {
 					MinMaxLong minMaxLong = getMinMax(transactionsToDelete);
-					Query<?> query = this.getCurrentSession().createQuery(
-							"select tx.mosaicDefinition.id from DbMosaicDefinitionCreationTransaction tx where tx.id >= :min AND tx.id <= :max")
-							.setParameter("min", minMaxLong.min) // preserve-newline
+					Query<Long> query = this.getCurrentSession().createQuery(
+							"select tx.mosaicDefinition.id from DbMosaicDefinitionCreationTransaction tx where tx.id >= :min AND tx.id <= :max",
+							Long.class).setParameter("min", minMaxLong.min) // preserve-newline
 							.setParameter("max", minMaxLong.max);
-					mosaicIds.addAll(HibernateUtils.listAndCast(query));
+					mosaicIds.addAll(query.list());
 					minMaxLong = getMinMax(mosaicIds);
 					query = this.getCurrentSession().createQuery(
-							"select mp.id from DbMosaicProperty mp where mp.mosaicDefinition.id >= :min AND mp.mosaicDefinition.id <= :max")
-							.setParameter("min", minMaxLong.min) // preserve-newline
+							"select mp.id from DbMosaicProperty mp where mp.mosaicDefinition.id >= :min AND mp.mosaicDefinition.id <= :max",
+							Long.class).setParameter("min", minMaxLong.min) // preserve-newline
 							.setParameter("max", minMaxLong.max);
-					mosaicPropertyIds.addAll(HibernateUtils.listAndCast(query));
+					mosaicPropertyIds.addAll(query.list());
 				});
 		mosaicIds.forEach(id -> this.mosaicIdCache.remove(new DbMosaicId(id)));
 		MinMaxLong minMaxLong = getMinMax(mosaicPropertyIds);
-		Query<?> query = this.getCurrentSession().createQuery("delete from DbMosaicProperty mp where mp.id >= :min AND mp.id <= :max")
+		MutationQuery query = this.getCurrentSession()
+				.createMutationQuery("delete from DbMosaicProperty mp where mp.id >= :min AND mp.id <= :max")
 				.setParameter("min", minMaxLong.min) // preserve-newline
 				.setParameter("max", minMaxLong.max);
 		query.executeUpdate();
 		minMaxLong = getMinMax(mosaicIds);
-		query = this.getCurrentSession().createQuery("delete from DbMosaicDefinition m where m.id >= :min AND m.id <= :max")
+		query = this.getCurrentSession().createMutationQuery("delete from DbMosaicDefinition m where m.id >= :min AND m.id <= :max")
 				.setParameter("min", minMaxLong.min) // preserve-newline
 				.setParameter("max", minMaxLong.max);
 		query.executeUpdate();
@@ -375,19 +403,18 @@ public class BlockDaoImpl implements BlockDao {
 
 	private void dropTransfers(final BlockHeight blockHeight, final String tableName, final String transfersName,
 			final Consumer<List<Long>> preQuery) {
-		final Query<?> getTransactionIdsQuery = this.getCurrentSession()
+		final Query<Long> getTransactionIdsQuery = this.getCurrentSession()
 				.createNativeQuery("select tx.id as txid from blocks b left outer join " + transfersName
-						+ " tx on b.id=tx.blockid where b.height > :height and tx.id is not null") // preserve-newline
-				.addScalar("txid", LongType.INSTANCE) // preserve-newline
+						+ " tx on b.id=tx.blockid where b.height > :height and tx.id is not null", Long.class) // preserve-newline
 				.setParameter("height", blockHeight.getRaw());
-		final List<Long> transactionsToDelete = HibernateUtils.listAndCast(getTransactionIdsQuery);
+		final List<Long> transactionsToDelete = getTransactionIdsQuery.list();
 
 		if (!transactionsToDelete.isEmpty()) {
 			preQuery.accept(transactionsToDelete);
 
 			final MinMaxLong minMaxLong = getMinMax(transactionsToDelete);
-			final Query<?> dropTxes = this.getCurrentSession()
-					.createQuery("delete from " + tableName + " t where t.id >= :min AND t.id <= :max") // preserve-newline
+			final MutationQuery dropTxes = this.getCurrentSession()
+					.createMutationQuery("delete from " + tableName + " t where t.id >= :min AND t.id <= :max") // preserve-newline
 					.setParameter("min", minMaxLong.min) // preserve-newline
 					.setParameter("max", minMaxLong.max);
 			dropTxes.executeUpdate();

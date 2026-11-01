@@ -1,22 +1,19 @@
 package org.nem.nis.dbmodel;
 
+import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.util.*;
-import javax.persistence.*;
-import javax.persistence.Entity;
-import javax.persistence.Table;
-import org.hibernate.annotations.*;
-import org.hibernate.annotations.CascadeType;
 
 /**
  * Transfer Db entity. <br>
  * Holds information about Transactions having type TransactionTypes.TRANSFER_TYPE <br>
- * Associated sender and recipient are obtained automatically (by TransferDao) thanks to @Cascade annotations.
+ * Associated sender and recipient accounts are saved by BlockDaoImpl together with the block.
  */
 @Entity
 @Table(name = "transfers")
 public class DbTransferTransaction extends AbstractBlockTransfer<DbTransferTransaction> {
 	@ManyToOne
-	@Cascade(CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "recipientId")
 	private DbAccount recipient;
 
@@ -25,8 +22,7 @@ public class DbTransferTransaction extends AbstractBlockTransfer<DbTransferTrans
 	private Integer messageType;
 	private byte[] messagePayload;
 
-	@OneToMany(cascade = javax.persistence.CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "transferTransaction", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.FALSE)
+	@OneToMany(cascade = jakarta.persistence.CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "transferTransaction", orphanRemoval = true)
 	private Collection<DbMosaic> mosaics = new ArrayList<>();
 
 	public DbAccount getRecipient() {

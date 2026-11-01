@@ -8,7 +8,7 @@ import org.hibernate.SessionFactory;
 import org.nem.nis.dbmodel.*;
 import org.nem.nis.mappers.TransactionRegistry;
 import org.nem.specific.deploy.appconfig.NisAppConfig;
-import org.springframework.orm.hibernate5.LocalSessionFactoryBuilder;
+import org.springframework.orm.jpa.hibernate.LocalSessionFactoryBuilder;
 
 /**
  * Helper class for loading a SessionFactory.
@@ -25,6 +25,7 @@ public class SessionFactoryLoader {
 	public static SessionFactory load(final DataSource dataSource) throws IOException {
 		final LocalSessionFactoryBuilder localSessionFactoryBuilder = new LocalSessionFactoryBuilder(dataSource);
 		localSessionFactoryBuilder.addProperties(getDbProperties(entry -> entry.startsWith("hibernate")));
+
 		localSessionFactoryBuilder.addAnnotatedClasses(DbAccount.class);
 		localSessionFactoryBuilder.addAnnotatedClasses(DbBlock.class);
 		localSessionFactoryBuilder.addAnnotatedClasses(DbNamespace.class);

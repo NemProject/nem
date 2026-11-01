@@ -1,7 +1,9 @@
 package org.nem.nis.dao.retrievers;
 
 import java.util.*;
+import org.junit.Test;
 import org.nem.core.model.primitive.BlockHeight;
+import org.nem.nis.dao.ReadOnlyTransferDao;
 
 public class ImportanceTransferRetrieverTest extends TransactionRetrieverTest {
 
@@ -48,5 +50,17 @@ public class ImportanceTransferRetrieverTest extends TransactionRetrieverTest {
 			default :
 				throw new RuntimeException("unknown account id.");
 		}
+	}
+
+	@Test
+	public void incomingQueryFiltersAndSortsOnRemoteId() {
+		// Assert:
+		this.assertQueryFiltersAndSortsOnColumn(ReadOnlyTransferDao.TransferType.INCOMING, "remoteId");
+	}
+
+	@Test
+	public void outgoingQueryFiltersAndSortsOnSenderId() {
+		// Assert:
+		this.assertQueryFiltersAndSortsOnColumn(ReadOnlyTransferDao.TransferType.OUTGOING, "senderId");
 	}
 }

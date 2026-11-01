@@ -1,7 +1,9 @@
 package org.nem.nis.dao.retrievers;
 
 import java.util.*;
+import org.junit.Test;
 import org.nem.core.model.primitive.BlockHeight;
+import org.nem.nis.dao.ReadOnlyTransferDao;
 
 public class MosaicSupplyChangeRetrieverTest extends TransactionRetrieverTest {
 
@@ -40,5 +42,11 @@ public class MosaicSupplyChangeRetrieverTest extends TransactionRetrieverTest {
 			default :
 				throw new RuntimeException("unknown account id.");
 		}
+	}
+
+	@Test
+	public void outgoingQueryFiltersAndSortsOnSenderId() {
+		// Assert:
+		this.assertQueryFiltersAndSortsOnColumn(ReadOnlyTransferDao.TransferType.OUTGOING, "senderId");
 	}
 }

@@ -60,34 +60,34 @@ public class DbTestUtils {
 	}
 
 	private static void deleteAll(final Session session) {
-		session.createNativeQuery("delete from multisigsignatures").executeUpdate();
-		session.createNativeQuery("delete from multisigtransactions").executeUpdate();
-		session.createNativeQuery("delete from transferredmosaics").executeUpdate();
-		session.createNativeQuery("delete from transfers").executeUpdate();
-		session.createNativeQuery("delete from importancetransfers").executeUpdate();
-		session.createNativeQuery("delete from multisigmodifications").executeUpdate();
-		session.createNativeQuery("delete from multisigsignermodifications").executeUpdate();
-		session.createNativeQuery("delete from mincosignatoriesmodifications").executeUpdate();
-		session.createNativeQuery("delete from multisigsends").executeUpdate();
-		session.createNativeQuery("delete from multisigreceives").executeUpdate();
-		session.createNativeQuery("delete from namespaceprovisions").executeUpdate();
-		session.createNativeQuery("delete from namespaces").executeUpdate();
-		session.createNativeQuery("delete from mosaicdefinitioncreationtransactions").executeUpdate();
-		session.createNativeQuery("delete from mosaicproperties").executeUpdate();
-		session.createNativeQuery("delete from mosaicdefinitions").executeUpdate();
-		session.createNativeQuery("delete from mosaicsupplychanges").executeUpdate();
-		session.createNativeQuery("delete from blocks").executeUpdate();
-		session.createNativeQuery("delete from accounts").executeUpdate();
-		session.createNativeQuery("ALTER SEQUENCE transaction_id_seq RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE multisigmodifications ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE multisigsends ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE multisigreceives ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE namespaces ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE mosaicproperties ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE mosaicdefinitions ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE transferredmosaics ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE blocks ALTER COLUMN id RESTART WITH 1").executeUpdate();
-		session.createNativeQuery("ALTER TABLE accounts ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("delete from multisigsignatures").executeUpdate();
+		session.createNativeMutationQuery("delete from multisigtransactions").executeUpdate();
+		session.createNativeMutationQuery("delete from transferredmosaics").executeUpdate();
+		session.createNativeMutationQuery("delete from transfers").executeUpdate();
+		session.createNativeMutationQuery("delete from importancetransfers").executeUpdate();
+		session.createNativeMutationQuery("delete from multisigmodifications").executeUpdate();
+		session.createNativeMutationQuery("delete from multisigsignermodifications").executeUpdate();
+		session.createNativeMutationQuery("delete from mincosignatoriesmodifications").executeUpdate();
+		session.createNativeMutationQuery("delete from multisigsends").executeUpdate();
+		session.createNativeMutationQuery("delete from multisigreceives").executeUpdate();
+		session.createNativeMutationQuery("delete from namespaceprovisions").executeUpdate();
+		session.createNativeMutationQuery("delete from namespaces").executeUpdate();
+		session.createNativeMutationQuery("delete from mosaicdefinitioncreationtransactions").executeUpdate();
+		session.createNativeMutationQuery("delete from mosaicproperties").executeUpdate();
+		session.createNativeMutationQuery("delete from mosaicdefinitions").executeUpdate();
+		session.createNativeMutationQuery("delete from mosaicsupplychanges").executeUpdate();
+		session.createNativeMutationQuery("delete from blocks").executeUpdate();
+		session.createNativeMutationQuery("delete from accounts").executeUpdate();
+		session.createNativeMutationQuery("ALTER SEQUENCE transaction_id_seq RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE multisigmodifications ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE multisigsends ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE multisigreceives ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE namespaces ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE mosaicproperties ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE mosaicdefinitions ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE transferredmosaics ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE blocks ALTER COLUMN id RESTART WITH 1").executeUpdate();
+		session.createNativeMutationQuery("ALTER TABLE accounts ALTER COLUMN id RESTART WITH 1").executeUpdate();
 	}
 
 	/**

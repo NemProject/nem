@@ -1,15 +1,11 @@
 package org.nem.deploy;
 
 import java.io.*;
-import java.net.*;
 import java.nio.file.Paths;
 import java.util.*;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.*;
 import java.util.logging.*;
-import org.eclipse.jetty.client.HttpClient;
-import org.eclipse.jetty.client.api.ContentResponse;
 import org.eclipse.jetty.server.Server;
-import org.eclipse.jetty.util.MultiException;
 import org.nem.core.metadata.*;
 import org.nem.core.time.*;
 import org.nem.core.utils.*;
@@ -41,18 +37,24 @@ public class CommonStarter {
 
 	private static final Closeable FILE_LOCK_HANDLE;
 
+	private static final String SERVER_NAME;
+
 	private AnnotationConfigApplicationContext appCtx;
 	private NemConfigurationPolicy configurationPolicy;
 
-	private final Collection<Server> servers = new ArrayList<>();
+	// thread safe, because the shutdown hook can iterate it while the boot thread is still adding servers
+	private final Collection<Server> servers = new CopyOnWriteArrayList<>();
+	private volatile boolean bootFailed;
 
 	static {
 		// initialize logging before anything is logged; otherwise not all
 		// settings will take effect
 		final CommonConfiguration configuration = new CommonConfiguration();
 		LoggingBootstrapper.bootstrap(configuration.getNemFolder());
+		SERVER_NAME = configuration.getShortServerName().toUpperCase(Locale.ROOT);
 
-		final File lockFile = Paths.get(configuration.getNemFolder(), configuration.getShortServerName().toLowerCase() + ".lock").toFile();
+		final File lockFile = Paths.get(configuration.getNemFolder(), configuration.getShortServerName().toLowerCase(Locale.ROOT) + ".lock")
+				.toFile();
 		FILE_LOCK_HANDLE = tryAcquireLock(lockFile);
 		if (null == FILE_LOCK_HANDLE) {
 			LOGGER.warning("Could not acquire exclusive lock to lock file");
@@ -70,11 +72,12 @@ public class CommonStarter {
 
 	public static void main(final String[] args) {
 		LOGGER.info("Starting embedded Jetty Server.");
+		Runtime.getRuntime().addShutdownHook(new Thread(() -> INSTANCE.stopServersOnShutdown(System.err), "NemShutdownThread"));
 		INSTANCE.bootAndWait(args);
 		System.exit(1);
 	}
 
-	private void bootAndWait(final String[] args) {
+	void bootAndWait(final String[] args) {
 		try {
 			this.boot(args);
 			for (final Server server : this.servers) {
@@ -82,7 +85,9 @@ public class CommonStarter {
 			}
 		} catch (final InterruptedException e) {
 			LOGGER.log(Level.INFO, "Received signal to shutdown.");
-		} catch (final Exception e) {
+		} catch (final Throwable e) {
+			// Throwable, so that an Error (e.g. NoClassDefFoundError from a bad jar) is also reported as a failed start
+			this.bootFailed = true;
 			LOGGER.log(Level.SEVERE, "Stopping Jetty Server.", e);
 		} finally {
 			// Last chance to save configuration
@@ -95,29 +100,6 @@ public class CommonStarter {
 		this.configurationPolicy = this.appCtx.getBean(NemConfigurationPolicy.class);
 	}
 
-	private void startServer(final Server server, final URL stopURL) throws Exception {
-		try {
-			server.start();
-		} catch (final MultiException e) {
-			final long bindExceptions = e.getThrowables().stream().filter(t -> t instanceof BindException).count();
-
-			if (bindExceptions > 0) {
-				LOGGER.log(Level.WARNING, "Port already used, trying to shutdown other instance");
-				// We assume it is already running?
-				// Kill the old one
-				this.stopOtherInstance(stopURL);
-
-				// One more try
-				LOGGER.log(Level.WARNING, "Re-trying to start server.");
-				server.start();
-			} else {
-				LOGGER.log(Level.SEVERE, "Could not start server.", e);
-				return;
-			}
-		}
-		LOGGER.info(String.format("%s is ready to serve. URL is \"%s\".", CommonStarter.META_DATA.getAppName(), server.getURI()));
-	}
-
 	/**
 	 * Stops the server synchronously on the current thread.
 	 */
@@ -128,6 +110,32 @@ public class CommonStarter {
 			}
 		} catch (final Exception e) {
 			LOGGER.log(Level.SEVERE, "Can't stop server.", e);
+		}
+	}
+
+	/**
+	 * Stops the servers when the JVM shuts down. The outcome goes to the given stream (stderr) and not to the log, because
+	 * java.util.logging closes its handlers in its own shutdown hook, which runs concurrently.
+	 *
+	 * @param stream The stream to report the outcome to.
+	 */
+	void stopServersOnShutdown(final PrintStream stream) {
+		final String name = String.format("%s %s", SERVER_NAME, META_DATA.getVersion());
+		boolean stoppedCleanly = true;
+		for (final Server server : this.servers) {
+			try {
+				server.stop();
+			} catch (final Exception e) {
+				stoppedCleanly = false;
+				stream.println(String.format("%s failed to stop cleanly", name));
+				e.printStackTrace(stream);
+			}
+		}
+
+		if (this.bootFailed) {
+			stream.println(String.format("%s failed to start", name));
+		} else if (stoppedCleanly) {
+			stream.println(String.format("%s stopped cleanly", name));
 		}
 	}
 
@@ -153,24 +161,7 @@ public class CommonStarter {
 		return future;
 	}
 
-	private void stopOtherInstance(final URL stopURL) throws Exception {
-		final HttpClient httpClient = new HttpClient();
-		try {
-			httpClient.start();
-			LOGGER.info("Send shutdown to other instance...");
-			final ContentResponse response = httpClient.GET(stopURL.toURI());
-			if (response.getStatus() != HttpStatus.OK.value()) {
-				LOGGER.info(String.format("Other instance returned %d: %s", response.getStatus(), response.getContentAsString()));
-			} else {
-				LOGGER.info("Pause 2 seconds");
-				Thread.sleep(2000);
-			}
-		} finally {
-			httpClient.stop();
-		}
-	}
-
-	private void boot(final String[] args) throws Exception {
+	void boot(final String[] args) throws Exception {
 		this.initializeConfigurationPolicy();
 
 		final CommonConfiguration configuration = this.configurationPolicy.loadConfig(args);
@@ -178,18 +169,19 @@ public class CommonStarter {
 		if (null != this.configurationPolicy.getWebAppWebsockInitializerClass()) {
 			LOGGER.info("Calling websocket start().");
 			final Server server = new NemWebsockServerBootstrapper(this.appCtx, configuration, this.configurationPolicy).boot();
-			this.start(server, configuration);
+			this.start(server);
 		}
 
 		if (null != this.configurationPolicy.getWebAppInitializerClass()) {
 			LOGGER.info("Calling start().");
 			final Server server = new NemServerBootstrapper(this.appCtx, configuration, this.configurationPolicy).boot();
-			this.start(server, configuration);
+			this.start(server);
 		}
 	}
 
-	private void start(final Server server, final CommonConfiguration configuration) throws Exception {
-		this.startServer(server, URI.create(configuration.getShutdownUrl()).toURL());
+	void start(final Server server) throws Exception {
+		server.start();
+		LOGGER.info(String.format("%s is ready to serve. URL is \"%s\".", CommonStarter.META_DATA.getAppName(), server.getURI()));
 		this.servers.add(server);
 	}
 }

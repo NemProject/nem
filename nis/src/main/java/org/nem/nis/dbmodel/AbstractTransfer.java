@@ -1,7 +1,6 @@
 package org.nem.nis.dbmodel;
 
-import javax.persistence.*;
-import org.hibernate.annotations.Cascade;
+import jakarta.persistence.*;
 import org.nem.core.crypto.Hash;
 
 /**
@@ -21,7 +20,6 @@ public abstract class AbstractTransfer {
 	private Integer deadline;
 
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "senderId")
 	private DbAccount sender;
 	private byte[] senderProof;

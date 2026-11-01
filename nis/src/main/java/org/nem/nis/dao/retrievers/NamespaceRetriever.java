@@ -4,7 +4,6 @@ import java.util.*;
 import org.hibernate.*;
 import org.hibernate.query.Query;
 import org.nem.core.model.namespace.NamespaceId;
-import org.nem.nis.dao.HibernateUtils;
 import org.nem.nis.dbmodel.DbNamespace;
 
 /**
@@ -31,7 +30,9 @@ public class NamespaceRetriever {
 		}
 
 		// n.owner is eager; without the JOIN FETCH, HQL would load it with a separate select per row (N+1)
-		final String hql = "SELECT n FROM DbNamespace n LEFT JOIN FETCH n.owner WHERE n.owner.id = :accountId"
+		// fk() is the foreign key column; with the association join fetched, n.owner.id would be the joined accounts row's id, which stops
+		// H2 using the ownerId index
+		final String hql = "SELECT n FROM DbNamespace n LEFT JOIN FETCH n.owner WHERE fk(n.owner) = :accountId"
 				+ (null == parent ? "" : " AND n.fullName LIKE :prefix");
 		final Query<DbNamespace> query = session.createQuery(hql, DbNamespace.class).setParameter("accountId", accountId)
 				.setMaxResults(limit);
@@ -92,17 +93,18 @@ public class NamespaceRetriever {
 				+ "AND id < :maxId " // preserve-newline
 				+ "ORDER BY id DESC " // preserve-newline
 				+ "LIMIT :limit";
-		final Query<?> query = session.createNativeQuery(queryString) // preserve-newline
-				.addEntity(DbNamespace.class) // preserve-newline
+		final Query<DbNamespace> query = session.createNativeQuery(queryString, DbNamespace.class) // preserve-newline
 				.setParameter("maxId", maxId) // preserve-newline
 				.setParameter("limit", limit);
-		return HibernateUtils.listAndCast(query);
+		return query.list();
 	}
 
 	private static HashMap<String, DbNamespace> getCurrentRootNamespacesForAccount(final Session session, final Long accountId) {
 		// n.owner is eager; without the JOIN FETCH, HQL would load it with a separate select per row (N+1)
+		// fk() is the foreign key column; with the association join fetched, n.owner.id would be the joined accounts row's id, which stops
+		// H2 using the ownerId index
 		final List<DbNamespace> roots = session
-				.createQuery("SELECT n FROM DbNamespace n LEFT JOIN FETCH n.owner WHERE n.owner.id = :accountId AND n.level = 0",
+				.createQuery("SELECT n FROM DbNamespace n LEFT JOIN FETCH n.owner WHERE fk(n.owner) = :accountId AND n.level = 0",
 						DbNamespace.class)
 				.setParameter("accountId", accountId).list();
 		final HashMap<String, DbNamespace> map = new HashMap<>();

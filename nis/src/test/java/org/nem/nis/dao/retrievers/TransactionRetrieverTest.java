@@ -1,9 +1,10 @@
 package org.nem.nis.dao.retrievers;
 
 import java.util.*;
-import java.util.function.BiFunction;
+import java.util.function.*;
 import java.util.stream.*;
-import org.hamcrest.MatcherAssert;
+import org.hamcrest.*;
+import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNull;
 import org.hibernate.*;
 import org.junit.*;
@@ -32,6 +33,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
  */
 @ContextConfiguration(classes = TestConf.class)
 @RunWith(SpringJUnit4ClassRunner.class)
+@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
 public abstract class TransactionRetrieverTest {
 	protected static final long TRANSACTIONS_PER_BLOCK = 34L;
 	private static final int LIMIT = 10;
@@ -204,6 +206,45 @@ public abstract class TransactionRetrieverTest {
 			// Assert:
 			pairs.stream().forEach(p -> MatcherAssert.assertThat(p.getTransfer().getSenderProof(), IsNull.notNullValue()));
 		}
+	}
+
+	// endregion
+
+	// region index usage
+
+	/**
+	 * Asserts that the query filters and sorts on the foreign key column, so H2 can use the (column, id DESC) index. In Hibernate 6+,
+	 * t.sender.id refers to the id of the joined accounts row when the association is join fetched, which forces a table scan.
+	 *
+	 * @param transferType The transfer type.
+	 * @param column The foreign key column.
+	 */
+	protected void assertQueryFiltersAndSortsOnColumn(final ReadOnlyTransferDao.TransferType transferType, final String column) {
+		// Arrange:
+		final List<String> statements = new ArrayList<>();
+		final UnaryOperator<String> inspector = sql -> {
+			statements.add(sql);
+			return sql;
+		};
+		try (final Session inspectedSession = this.sessionFactory.withOptions().statementInspector(inspector).openSession()) {
+			// Act:
+			this.getTransactionRetriever().getTransfersForAccount(inspectedSession, this.getAccountId(ACCOUNTS[0]), Long.MAX_VALUE, LIMIT,
+					transferType);
+		}
+
+		// Assert:
+		assertFiltersAndSortsOnColumn(statements.get(0), column);
+	}
+
+	/**
+	 * Asserts that an sql statement filters and sorts on a column of the queried table.
+	 *
+	 * @param sql The sql statement.
+	 * @param column The column.
+	 */
+	public static void assertFiltersAndSortsOnColumn(final String sql, final String column) {
+		final String pattern = String.format("(?s).* where \\w+\\.%s=\\? .* order by \\w+\\.%s\\b.*", column, column);
+		MatcherAssert.assertThat(sql, sql.matches(pattern), IsEqual.equalTo(true));
 	}
 
 	// endregion

@@ -1,6 +1,5 @@
 package org.nem.nis.dao.mappers;
 
-import java.math.BigInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.junit.*;
@@ -43,10 +42,10 @@ public class NamespaceRawToDbModelMappingTest {
 
 		private Object[] createRaw() {
 			final Object[] raw = new Object[5];
-			raw[0] = BigInteger.valueOf(123L); // id
+			raw[0] = Long.valueOf(123L); // id
 			raw[1] = "foo.bar"; // full name
-			raw[2] = BigInteger.valueOf(this.ownerId); // owner id
-			raw[3] = BigInteger.valueOf(321L); // expiry height
+			raw[2] = Long.valueOf(this.ownerId); // owner id
+			raw[3] = Long.valueOf(321L); // expiry height
 			raw[4] = 2; // level
 
 			return raw;

@@ -1,8 +1,8 @@
 package org.nem.nis.controller.interceptors;
 
+import jakarta.servlet.http.*;
 import java.util.List;
 import java.util.logging.Logger;
-import javax.servlet.http.*;
 import org.nem.nis.audit.AuditCollection;
 import org.springframework.web.servlet.HandlerInterceptor;
 

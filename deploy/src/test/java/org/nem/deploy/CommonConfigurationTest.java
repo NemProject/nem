@@ -16,7 +16,7 @@ public class CommonConfigurationTest {
 			"nem.webContext", "nem.apiContext", "nem.homePath", "nem.maxThreads");
 
 	private static final List<String> OPTIONAL_PROPERTY_NAMES = Arrays.asList("nem.websocketPort", "nem.folder", "nem.protocol", "nem.host",
-			"nem.shutdownPath", "nem.useDosFilter", "nem.nonAuditedApiPaths", "nem.network");
+			"nem.useDosFilter", "nem.nonAuditedApiPaths", "nem.network");
 
 	// region basic construction
 
@@ -106,7 +106,6 @@ public class CommonConfigurationTest {
 		MatcherAssert.assertThat(config.getProtocol(), IsEqual.equalTo("http"));
 		MatcherAssert.assertThat(config.getHost(), IsEqual.equalTo("127.0.0.1"));
 		MatcherAssert.assertThat(config.getWebsocketPort(), IsEqual.equalTo(7778));
-		MatcherAssert.assertThat(config.getShutdownPath(), IsEqual.equalTo("/shutdown"));
 		MatcherAssert.assertThat(config.useDosFilter(), IsEqual.equalTo(true));
 
 		final String[] expectedNonAuditedApiPaths = new String[]{
@@ -136,7 +135,6 @@ public class CommonConfigurationTest {
 		MatcherAssert.assertThat(config.getProtocol(), IsEqual.equalTo("ftp"));
 		MatcherAssert.assertThat(config.getHost(), IsEqual.equalTo("10.0.0.1"));
 		MatcherAssert.assertThat(config.getWebsocketPort(), IsEqual.equalTo(102));
-		MatcherAssert.assertThat(config.getShutdownPath(), IsEqual.equalTo("/sd"));
 		MatcherAssert.assertThat(config.useDosFilter(), IsEqual.equalTo(true));
 		MatcherAssert.assertThat(config.getNonAuditedApiPaths(), IsEqual.equalTo(new String[]{
 				"/status", "/whatever"
@@ -191,7 +189,6 @@ public class CommonConfigurationTest {
 		// Assert:
 		MatcherAssert.assertThat(config.isNcc(), IsEqual.equalTo(true));
 		MatcherAssert.assertThat(config.getBaseUrl(), IsEqual.equalTo("ftp://10.0.0.1:100"));
-		MatcherAssert.assertThat(config.getShutdownUrl(), IsEqual.equalTo("ftp://10.0.0.1:100/api/sd"));
 		MatcherAssert.assertThat(config.getHomeUrl(), IsEqual.equalTo("ftp://10.0.0.1:100/web/home"));
 	}
 
@@ -256,7 +253,6 @@ public class CommonConfigurationTest {
 		properties.setProperty("nem.webContext", "/web");
 		properties.setProperty("nem.apiContext", "/api");
 		properties.setProperty("nem.homePath", "/home");
-		properties.setProperty("nem.shutdownPath", "/sd");
 		properties.setProperty("nem.useDosFilter", "true");
 		properties.setProperty("nem.nonAuditedApiPaths", "/status|/whatever");
 		properties.setProperty("nem.network", "testnet");
