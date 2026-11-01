@@ -44,12 +44,12 @@ public class MultisigModificationRetriever implements TransactionRetriever {
 				+ "LEFT OUTER JOIN multisigsignermodifications msm on msm.id = mm.multisigsignermodificationid AND msm.senderproof IS NOT NULL "
 				+ "WHERE mm.multisigsignermodificationid < :maxId AND mm.cosignatoryid = :cosignatoryId AND msm.senderproof IS NOT NULL "
 				+ "ORDER BY mm.cosignatoryid ASC, mm.multisigsignermodificationid DESC limit :limit";
-		final Query<?> query = session.createNativeQuery(queryString) // preserve-newline
-				.addEntity(DbMultisigAggregateModificationTransaction.class) // preserve-newline
+		final Query<DbMultisigAggregateModificationTransaction> query = session
+				.createNativeQuery(queryString, DbMultisigAggregateModificationTransaction.class) // preserve-newline
 				.setParameter("maxId", maxId) // preserve-newline
 				.setParameter("cosignatoryId", cosignatoryId) // preserve-newline
 				.setParameter("limit", limit);
-		return HibernateUtils.listAndCast(query);
+		return query.list();
 	}
 
 	private List<DbMultisigAggregateModificationTransaction> getOutgoingDbModificationTransactions(final Session session,
@@ -57,11 +57,11 @@ public class MultisigModificationRetriever implements TransactionRetriever {
 		final String queryString = "SELECT msm.* FROM multisigsignermodifications msm "
 				+ "WHERE msm.id < :maxId AND msm.senderid = :senderId AND msm.senderproof IS NOT NULL "
 				+ "ORDER BY msm.senderid ASC, msm.id DESC limit :limit";
-		final Query<?> query = session.createNativeQuery(queryString) // preserve-newline
-				.addEntity(DbMultisigAggregateModificationTransaction.class) // preserve-newline
+		final Query<DbMultisigAggregateModificationTransaction> query = session
+				.createNativeQuery(queryString, DbMultisigAggregateModificationTransaction.class) // preserve-newline
 				.setParameter("maxId", maxId) // preserve-newline
 				.setParameter("senderId", senderId) // preserve-newline
 				.setParameter("limit", limit);
-		return HibernateUtils.listAndCast(query);
+		return query.list();
 	}
 }

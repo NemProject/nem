@@ -1,11 +1,12 @@
 package org.nem.deploy.server;
 
-import javax.servlet.ServletContextListener;
+import jakarta.servlet.ServletContextListener;
+import java.util.Objects;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.http.*;
 import org.eclipse.jetty.server.*;
-import org.eclipse.jetty.server.handler.HandlerCollection;
-import org.eclipse.jetty.servlet.ServletContextHandler;
+import org.eclipse.jetty.util.*;
 import org.eclipse.jetty.util.thread.*;
-import org.eclipse.jetty.webapp.Configuration;
 import org.nem.deploy.*;
 import org.springframework.web.context.ContextLoaderListener;
 
@@ -42,16 +43,18 @@ public abstract class AbstractServerBootstrapper {
 	 */
 	public Server boot() {
 		final Server server = this.createServer();
-		server.addBean(new ScheduledExecutorScheduler());
 
 		final ServerConnector connector = this.createConnector(server);
 		connector.setIdleTimeout(IDLE_TIMEOUT);
+
+		// let empty segments (repeated slashes) through to CompactPathHandler instead of answering 400
+		connector.getConnectionFactory(HttpConnectionFactory.class).getHttpConfiguration()
+				.setUriCompliance(UriCompliance.DEFAULT.with("NIS", UriCompliance.Violation.AMBIGUOUS_EMPTY_SEGMENT));
 		server.addConnector(connector);
 
-		server.setHandler(this.createHandlers());
+		server.setHandler(new CompactPathHandler(this.createHandlers()));
 		server.setDumpAfterStart(false);
 		server.setDumpBeforeStop(false);
-		server.setStopAtShutdown(true);
 		return server;
 	}
 
@@ -60,16 +63,6 @@ public abstract class AbstractServerBootstrapper {
 		final QueuedThreadPool threadPool = new QueuedThreadPool();
 		threadPool.setMaxThreads(this.configuration.getMaxThreads());
 		final Server server = new Server(threadPool);
-		server.addBean(new ScheduledExecutorScheduler());
-
-		if (this.configuration.isNcc()) {
-			final Configuration.ClassList classList = Configuration.ClassList.setServerDefault(server);
-			classList.addAfter("org.eclipse.jetty.webapp.FragmentConfiguration", "org.eclipse.jetty.plus.webapp.EnvConfiguration",
-					"org.eclipse.jetty.plus.webapp.PlusConfiguration");
-			classList.addBefore("org.eclipse.jetty.webapp.JettyWebXmlConfiguration",
-					"org.eclipse.jetty.annotations.AnnotationConfiguration");
-		}
-
 		return server;
 	}
 
@@ -80,12 +73,37 @@ public abstract class AbstractServerBootstrapper {
 		servletContext.addEventListener(this.getCustomServletListener());
 		servletContext.addEventListener(new ContextLoaderListener());
 		servletContext.setErrorHandler(new JsonErrorHandler(CommonStarter.TIME_PROVIDER));
+		this.configureContext(servletContext);
 
-		final HandlerCollection handlers = new HandlerCollection();
-		handlers.setHandlers(new org.eclipse.jetty.server.Handler[]{
-				servletContext
-		});
-		return handlers;
+		return servletContext;
+	}
+
+	/**
+	 * Collapses repeated slashes in the request path (e.g. //chain/height), which NIS 0.6.102 (Jetty 9.4, Spring 5) answered, but Jetty 12
+	 * rejects as an ambiguous URI and Spring 7 does not match.
+	 */
+	private static class CompactPathHandler extends Handler.Wrapper {
+		public CompactPathHandler(final Handler handler) {
+			super(handler);
+		}
+
+		@Override
+		public boolean handle(final Request request, final Response response, final Callback callback) throws Exception {
+			final String path = request.getHttpURI().getPath();
+			final String compactPath = URIUtil.compactPath(path);
+			final Request compactRequest = Objects.equals(path, compactPath)
+					? request
+					: Request.serveAs(request, HttpURI.build(request.getHttpURI()).path(compactPath));
+			return super.handle(compactRequest, response, callback);
+		}
+	}
+
+	/**
+	 * Allows the derived class to customize the servlet context handler before the server starts.
+	 *
+	 * @param servletContext The servlet context handler.
+	 */
+	protected void configureContext(final ServletContextHandler servletContext) {
 	}
 
 	/**

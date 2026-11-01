@@ -1,6 +1,5 @@
 package org.nem.nis.dao.mappers;
 
-import java.math.BigInteger;
 import org.nem.nis.dbmodel.*;
 import org.nem.nis.mappers.IMapper;
 
@@ -50,10 +49,7 @@ public final class RawMapperUtils {
 	 * @return The Long value.
 	 */
 	public static Long castToLong(final Object value) {
-		return castBigIntegerToLong((BigInteger) value);
-	}
-
-	private static Long castBigIntegerToLong(final BigInteger value) {
-		return null == value ? null : value.longValue();
+		// Hibernate 6+ returns BIGINT columns of native queries as Long (Hibernate 5 returned BigInteger)
+		return (Long) value;
 	}
 }

@@ -1,7 +1,7 @@
 package org.nem.nis.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Arrays;
-import javax.servlet.http.HttpServletRequest;
 import org.nem.nis.cache.ReadOnlyAccountStateCache;
 import org.nem.nis.controller.interceptors.*;
 import org.nem.specific.deploy.NisConfiguration;
@@ -36,6 +36,11 @@ public class BinderControllerAdvice {
 
 	@InitBinder
 	public void addBinders(final WebDataBinder binder, final HttpServletRequest request) {
+		// Spring 6.1+ also initializes the binder of a constructor-bound argument, before creating the target
+		if (null == binder.getTarget()) {
+			return;
+		}
+
 		final Validator[] validators = new Validator[]{
 				new InsecurePrivateKeyValidator(this.localHostDetector, this.accountStateCache, request),
 				new ConfiguredPrivateKeyValidator(this.nisConfiguration.getAllowedHarvesterAddresses())

@@ -8,6 +8,7 @@ import org.nem.nis.controller.interceptors.UnauthorizedAccessException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.NoHandlerFoundException;
 
 /**
  * ControllerAdvice-annotated class that maps thrown exceptions to JSON errors.
@@ -36,6 +37,17 @@ public class ExceptionControllerAdvice {
 	@ExceptionHandler(MissingResourceException.class)
 	public ResponseEntity<ErrorResponse> handleMissingResourceException(final MissingResourceException e) {
 		return this.createResponse(String.format("%s '%s' (%s)", e.getMessage(), e.getKey(), e.getClassName()), HttpStatus.NOT_FOUND);
+	}
+
+	/**
+	 * Handler for requests without a matching endpoint (Spring 6.1+ throws instead of sending a 404).
+	 *
+	 * @param e The exception.
+	 * @return The appropriate JSON indicating an error.
+	 */
+	@ExceptionHandler(NoHandlerFoundException.class)
+	public ResponseEntity<ErrorResponse> handleNoHandlerFoundException(final NoHandlerFoundException e) {
+		return this.createResponse(e, HttpStatus.NOT_FOUND);
 	}
 
 	/**

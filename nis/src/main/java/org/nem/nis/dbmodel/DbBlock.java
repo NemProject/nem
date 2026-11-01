@@ -1,18 +1,18 @@
 package org.nem.nis.dbmodel;
 
+import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.util.*;
 import java.util.stream.Collectors;
-import javax.persistence.*;
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.Table;
-import org.hibernate.annotations.*;
 import org.nem.core.crypto.Hash;
 
 /**
  * DbBlock entity. <br>
  * Holds all the important information related to block data. <br>
- * Associated harvester and transactions are obtained automatically (by BlockDao) thanks to @Cascade annotations.
+ * Associated transactions are saved through the cascade on the transaction lists, and the harvester (like every other associated account)
+ * by BlockDaoImpl.
  */
 @Entity
 @Table(name = "blocks")
@@ -28,13 +28,11 @@ public class DbBlock {
 	private Integer timeStamp;
 
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "harvesterId")
 	private DbAccount harvester;
 	private byte[] harvesterProof;
 
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "harvestedInName")
 	private DbAccount lessor;
 
@@ -43,31 +41,24 @@ public class DbBlock {
 	private Long difficulty;
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "block", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private List<DbTransferTransaction> blockTransferTransactions = new ArrayList<>();
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "block", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private List<DbImportanceTransferTransaction> blockImportanceTransferTransactions = new ArrayList<>();
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "block", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private List<DbMultisigAggregateModificationTransaction> blockMultisigAggregateModificationTransactions = new ArrayList<>();
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "block", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private List<DbMultisigTransaction> blockMultisigTransactions = new ArrayList<>();
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "block", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private List<DbProvisionNamespaceTransaction> blockProvisionNamespaceTransactions = new ArrayList<>();
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "block", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private List<DbMosaicDefinitionCreationTransaction> blockMosaicDefinitionCreationTransactions = new ArrayList<>();
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "block", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private List<DbMosaicSupplyChangeTransaction> blockMosaicSupplyChangeTransactions = new ArrayList<>();
 
 	public Long getId() {

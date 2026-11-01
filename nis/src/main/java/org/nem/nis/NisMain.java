@@ -1,10 +1,10 @@
 package org.nem.nis;
 
+import jakarta.annotation.PostConstruct;
 import java.util.EnumSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
-import javax.annotation.PostConstruct;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
 import org.nem.core.node.*;

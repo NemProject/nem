@@ -1,7 +1,6 @@
 package org.nem.nis.dbmodel;
 
-import javax.persistence.*;
-import org.hibernate.annotations.Cascade;
+import jakarta.persistence.*;
 
 /**
  * Provision namespace db entity <br>
@@ -11,7 +10,6 @@ import org.hibernate.annotations.Cascade;
 @Table(name = "namespaceprovisions")
 public class DbProvisionNamespaceTransaction extends AbstractBlockTransfer<DbProvisionNamespaceTransaction> {
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "rentalFeeSinkId")
 	private DbAccount rentalFeeSink;
 

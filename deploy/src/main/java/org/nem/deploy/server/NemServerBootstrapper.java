@@ -1,12 +1,14 @@
 package org.nem.deploy.server;
 
-import javax.servlet.*;
-import javax.servlet.annotation.WebListener;
-import javax.servlet.http.HttpServlet;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebListener;
+import jakarta.servlet.http.HttpServlet;
+import java.util.EnumSet;
 import org.eclipse.jetty.server.*;
 import org.nem.deploy.*;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.web.filter.UrlHandlerFilter;
 import org.springframework.web.servlet.DispatcherServlet;
 
 /**
@@ -72,6 +74,11 @@ public class NemServerBootstrapper extends AbstractServerBootstrapper {
 					new DispatcherServlet(webCtx));
 			dispatcher.setLoadOnStartup(1);
 			dispatcher.addMapping(String.format("%s%s", this.configuration.getApiContext(), "/*"));
+
+			// Spring 6+ no longer matches a trailing slash, which NIS answered before
+			final FilterRegistration.Dynamic trailingSlashFilter = context.addFilter("trailing slash filter",
+					UrlHandlerFilter.trailingSlashHandler("/**").wrapRequest().build());
+			trailingSlashFilter.addMappingForUrlPatterns(EnumSet.of(DispatcherType.REQUEST), true, "/*");
 
 			if (this.configuration.isNcc()) {
 				final String contextMapping = String.format("%s/*", this.configuration.getWebContext());

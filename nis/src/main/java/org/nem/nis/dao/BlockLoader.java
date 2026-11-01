@@ -161,9 +161,10 @@ public class BlockLoader {
 	}
 
 	private List<DbBlock> getDbBlocks(final BlockHeight fromHeight, final BlockHeight toHeight) {
-		final Query<?> query = this.session
+		final Query<Object[]> query = this.session
 				.createNativeQuery(
-						"SELECT b.* FROM BLOCKS b WHERE height >= :fromHeight AND height <= :toHeight ORDER BY height ASC LIMIT :limit")
+						"SELECT b.* FROM BLOCKS b WHERE height >= :fromHeight AND height <= :toHeight ORDER BY height ASC LIMIT :limit",
+						Object[].class)
 				.setParameter("fromHeight", fromHeight.getRaw()) // preserve-newline
 				.setParameter("toHeight", toHeight.getRaw()) // preserve-newline
 				.setParameter("limit", toHeight.getRaw() - fromHeight.getRaw() + 1);
@@ -171,7 +172,7 @@ public class BlockLoader {
 	}
 
 	private List<DbBlock> getDbBlockById(final long blockId) {
-		final Query<?> query = this.session.createNativeQuery("SELECT b.* FROM BLOCKS b WHERE id = :blockId") // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery("SELECT b.* FROM BLOCKS b WHERE id = :blockId", Object[].class) // preserve-newline
 				.setParameter("blockId", blockId);
 		return this.executeAndMapAll(query, DbBlock.class);
 	}
@@ -183,10 +184,10 @@ public class BlockLoader {
 				+ "LEFT OUTER JOIN transferredMosaics tm ON tm.transferId = t.id "
 				+ "WHERE blockid > :minBlockId AND blockid < :maxBlockId " // preserve-newline
 				+ "ORDER BY blockid ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class) // preserve-newline
 				.setParameter("minBlockId", minBlockId) // preserve-newline
 				.setParameter("maxBlockId", maxBlockId);
-		final List<Object[]> objects = HibernateUtils.listAndCast(query);
+		final List<Object[]> objects = query.list();
 		return this.mapToTransferTransactions(objects);
 	}
 
@@ -221,7 +222,7 @@ public class BlockLoader {
 		final String queryString = "SELECT t.* FROM importancetransfers t " // preserve-newline
 				+ "WHERE blockid > :minBlockId AND blockid < :maxBlockId " // preserve-newline
 				+ "ORDER BY blockid ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class) // preserve-newline
 				.setParameter("minBlockId", minBlockId) // preserve-newline
 				.setParameter("maxBlockId", maxBlockId);
 		return this.executeAndMapAll(query, DbImportanceTransferTransaction.class);
@@ -238,10 +239,10 @@ public class BlockLoader {
 				+ "LEFT OUTER JOIN minCosignatoriesModifications mmcm ON msm.minCosignatoriesModificationId = mmcm.id "
 				+ "WHERE msm.blockid > :minBlockId AND msm.blockid < :maxBlockId " // preserve-newline
 				+ "ORDER BY msm.blockid ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class) // preserve-newline
 				.setParameter("minBlockId", minBlockId) // preserve-newline
 				.setParameter("maxBlockId", maxBlockId);
-		final List<Object[]> objects = HibernateUtils.listAndCast(query);
+		final List<Object[]> objects = query.list();
 		return this.mapToDbModificationTransactions(objects);
 	}
 
@@ -294,9 +295,9 @@ public class BlockLoader {
 				+ "LEFT OUTER JOIN multisigsignatures ms on ms.multisigtransactionid = mt.id "
 				+ "WHERE mt.blockid > :minBlockId and mt.blockid < :maxBlockId " // preserve-newline
 				+ "ORDER BY mt.blockid ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString).setParameter("minBlockId", minBlockId) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class).setParameter("minBlockId", minBlockId) // preserve-newline
 				.setParameter("maxBlockId", maxBlockId);
-		final List<Object[]> objects = HibernateUtils.listAndCast(query);
+		final List<Object[]> objects = query.list();
 		return this.mapToDbMultisigTransactions(objects);
 	}
 
@@ -348,7 +349,7 @@ public class BlockLoader {
 				+ "LEFT OUTER JOIN namespaces n on np.namespaceId = n.id " // preserve-newline
 				+ "WHERE np.blockid > :minBlockId AND np.blockid < :maxBlockId " // preserve-newline
 				+ "ORDER BY np.blockid ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class) // preserve-newline
 				.setParameter("minBlockId", minBlockId) // preserve-newline
 				.setParameter("maxBlockId", maxBlockId);
 		return this.executeAndMapAll(query, DbProvisionNamespaceTransaction.class);
@@ -361,7 +362,7 @@ public class BlockLoader {
 				+ "LEFT OUTER JOIN mosaicdefinitions m on t.mosaicDefinitionId = m.id "
 				+ "WHERE t.blockid > :minBlockId AND t.blockid < :maxBlockId " // preserve-newline
 				+ "ORDER BY t.blockid ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class) // preserve-newline
 				.setParameter("minBlockId", minBlockId) // preserve-newline
 				.setParameter("maxBlockId", maxBlockId);
 		final List<DbMosaicDefinitionCreationTransaction> transactions = this.executeAndMapAll(query,
@@ -380,9 +381,9 @@ public class BlockLoader {
 		final String queryString = "SELECT mp.* FROM mosaicproperties mp " // preserve-newline
 				+ "WHERE mp.mosaicDefinitionId in (:ids) " // preserve-newline
 				+ "ORDER BY mp.mosaicDefinitionId ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class) // preserve-newline
 				.setParameterList("ids", map.keySet());
-		final List<Object[]> arrays = HibernateUtils.listAndCast(query);
+		final List<Object[]> arrays = query.list();
 		for (final Object[] array : arrays) {
 			// array[0] = mosaic id
 			final Long mosaicId = RawMapperUtils.castToLong(array[0]);
@@ -399,23 +400,22 @@ public class BlockLoader {
 		final String queryString = "SELECT t.* FROM mosaicsupplychanges t " // preserve-newline
 				+ "WHERE blockid > :minBlockId AND blockid < :maxBlockId " // preserve-newline
 				+ "ORDER BY blockid ASC";
-		final Query<?> query = this.session.createNativeQuery(queryString) // preserve-newline
+		final Query<Object[]> query = this.session.createNativeQuery(queryString, Object[].class) // preserve-newline
 				.setParameter("minBlockId", minBlockId) // preserve-newline
 				.setParameter("maxBlockId", maxBlockId);
 		return this.executeAndMapAll(query, DbMosaicSupplyChangeTransaction.class);
 	}
 
-	private <T> List<T> executeAndMapAll(final Query<?> query, final Class<T> targetClass) {
-		final List<Object[]> objects = HibernateUtils.listAndCast(query);
+	private <T> List<T> executeAndMapAll(final Query<Object[]> query, final Class<T> targetClass) {
+		final List<Object[]> objects = query.list();
 		return objects.stream().map(raw -> this.mapper.map(raw, targetClass)).collect(Collectors.toList());
 	}
 
 	private HashMap<Long, DbAccount> getAccounts(final HashSet<DbAccount> accounts) {
 		final String ids = accounts.stream().map(a -> a.getId().toString()).collect(Collectors.joining(","));
 		final String sql = String.format("SELECT a.* FROM accounts a WHERE a.id in (%s)", ids);
-		final Query<?> query = this.session.createNativeQuery(sql) // preserve-newline
-				.addEntity(DbAccount.class);
-		final List<DbAccount> realAccounts = HibernateUtils.listAndCast(query);
+		final Query<DbAccount> query = this.session.createNativeQuery(sql, DbAccount.class);
+		final List<DbAccount> realAccounts = query.list();
 		final HashMap<Long, DbAccount> accountMap = new HashMap<>();
 		realAccounts.stream().forEach(a -> accountMap.put(a.getId(), a));
 		return accountMap;
@@ -448,7 +448,7 @@ public class BlockLoader {
 		return accounts;
 	}
 
-	private static <TDbModel extends AbstractBlockTransfer> void collectAccountsFromTransaction(final DbBlock block,
+	static <TDbModel extends AbstractBlockTransfer> void collectAccountsFromTransaction(final DbBlock block,
 			final TransactionRegistry.Entry<TDbModel, ?> theEntry, final Set<DbAccount> accounts) {
 		final List<TDbModel> transactions = theEntry.getFromBlock.apply(block);
 		transactions.stream().forEach(t -> {

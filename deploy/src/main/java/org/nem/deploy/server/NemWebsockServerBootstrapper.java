@@ -1,7 +1,9 @@
 package org.nem.deploy.server;
 
-import javax.servlet.*;
-import javax.servlet.annotation.WebListener;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebListener;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.websocket.jakarta.server.config.JakartaWebSocketServletContainerInitializer;
 import org.eclipse.jetty.server.*;
 import org.nem.deploy.*;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -12,6 +14,8 @@ import org.springframework.web.servlet.DispatcherServlet;
  * A bootstrapper for booting a nem websock server.
  */
 public class NemWebsockServerBootstrapper extends AbstractServerBootstrapper {
+	private static final long SESSION_IDLE_TIMEOUT = 300000;
+
 	private final AnnotationConfigApplicationContext appCtx;
 	private final NemConfigurationPolicy configurationPolicy;
 
@@ -34,6 +38,14 @@ public class NemWebsockServerBootstrapper extends AbstractServerBootstrapper {
 		final ServerConnector http = new ServerConnector(server);
 		http.setPort(this.getConfiguration().getWebsocketPort());
 		return http;
+	}
+
+	@Override
+	protected void configureContext(final ServletContextHandler servletContext) {
+		// Spring's standard upgrade strategy needs the Jakarta WebSocket server container in the servlet context;
+		// keep the 5 minute idle timeout of Jetty 9 because blocks arrive about every minute and STOMP clients may not send heart-beats
+		JakartaWebSocketServletContainerInitializer.configure(servletContext,
+				(context, container) -> container.setDefaultMaxSessionIdleTimeout(SESSION_IDLE_TIMEOUT));
 	}
 
 	@Override

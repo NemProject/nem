@@ -16,6 +16,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @ContextConfiguration(classes = TestConf.class)
 @RunWith(SpringJUnit4ClassRunner.class)
+@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
 public class DaoUtilsTest {
 	private static final int NUM_ACCOUNTS = 10;
 	private static final List<Account> ACCOUNTS = IntStream.range(0, NUM_ACCOUNTS).mapToObj(i -> Utils.generateRandomAccount())
@@ -71,7 +72,7 @@ public class DaoUtilsTest {
 			final Address address = ACCOUNTS.get(i).getAddress();
 			final String statement = String.format("Insert into accounts (printableKey, publicKey) values('%s', X'%s')", address.toString(),
 					address.getPublicKey().toString());
-			this.session.createNativeQuery(statement).executeUpdate();
+			this.session.createNativeMutationQuery(statement).executeUpdate();
 		}
 	}
 }

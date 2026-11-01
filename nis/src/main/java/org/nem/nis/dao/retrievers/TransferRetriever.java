@@ -22,11 +22,13 @@ public class TransferRetriever implements TransactionRetriever {
 		// JOIN FETCH everything the former Criteria query joined implicitly (the lazy block and every eager to-one); HQL loads each
 		// eager association left out here with a separate select per row (N+1)
 		// senderOrRecipient is one of two code constants, never user input
+		// fk() is the foreign key column; with the association join fetched, t.x.id would be the joined accounts row's id, which stops H2
+		// using the (xId, id) index
 		final String hql = "SELECT t FROM DbTransferTransaction t" // preserve-newline
 				+ " LEFT JOIN FETCH t.block b LEFT JOIN FETCH b.harvester LEFT JOIN FETCH b.lessor" // preserve-newline
 				+ " LEFT JOIN FETCH t.sender LEFT JOIN FETCH t.recipient" // preserve-newline
-				+ " WHERE t." + senderOrRecipient + ".id = :accountId AND t.senderProof IS NOT NULL AND t.id < :maxId" // preserve-newline
-				+ " ORDER BY t." + senderOrRecipient + ".id ASC, t.id DESC";
+				+ " WHERE fk(t." + senderOrRecipient + ") = :accountId AND t.senderProof IS NOT NULL AND t.id < :maxId" // preserve-newline
+				+ " ORDER BY fk(t." + senderOrRecipient + ") ASC, t.id DESC";
 		final List<DbTransferTransaction> list = session.createQuery(hql, DbTransferTransaction.class).setParameter("accountId", accountId)
 				.setParameter("maxId", maxId).setMaxResults(limit).list();
 		return list.stream().map(t -> new TransferBlockPair(t, t.getBlock())).collect(Collectors.toList());

@@ -1,11 +1,10 @@
 package org.nem.nis.dbmodel;
 
+import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.util.Set;
-import javax.persistence.*;
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.Table;
-import org.hibernate.annotations.*;
 
 /**
  * Mosaic definition db entity. <br>
@@ -18,12 +17,10 @@ public class DbMosaicDefinition {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "mosaicDefinition", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.FALSE)
+	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER, mappedBy = "mosaicDefinition", orphanRemoval = true)
 	private Set<DbMosaicProperty> properties;
 
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "creatorId")
 	private DbAccount creator;
 
@@ -36,7 +33,6 @@ public class DbMosaicDefinition {
 	private Integer feeType;
 
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "feeRecipientId")
 	private DbAccount feeRecipient;
 

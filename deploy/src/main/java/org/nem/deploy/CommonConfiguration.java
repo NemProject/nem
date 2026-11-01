@@ -21,7 +21,6 @@ public class CommonConfiguration {
 	private final String webContext;
 	private final String apiContext;
 	private final String home;
-	private final String shutdown;
 	private final Boolean useDosFilter;
 	private final String[] nonAuditedApiPaths;
 	private final String networkName;
@@ -74,7 +73,6 @@ public class CommonConfiguration {
 		this.webContext = properties.getString("nem.webContext");
 		this.apiContext = properties.getString("nem.apiContext");
 		this.home = properties.getString("nem.homePath");
-		this.shutdown = properties.getOptionalString("nem.shutdownPath", "/shutdown");
 		this.useDosFilter = properties.getOptionalBoolean("nem.useDosFilter", true);
 		this.nonAuditedApiPaths = properties.getOptionalStringArray("nem.nonAuditedApiPaths",
 				"/heartbeat|/status|/chain/height|/push/transaction|/node/info|/node/extended-info|/account/get|/account/status");
@@ -248,30 +246,12 @@ public class CommonConfiguration {
 	}
 
 	/**
-	 * Gets the shutdown path.
-	 *
-	 * @return The shutdown path.
-	 */
-	public String getShutdownPath() {
-		return this.shutdown;
-	}
-
-	/**
 	 * Get a value indicating whether or not a DOS filter should be used.
 	 *
 	 * @return true if a DOS filter should be used, false otherwise.
 	 */
 	public boolean useDosFilter() {
 		return this.useDosFilter;
-	}
-
-	/**
-	 * Get the shutdown url as string.
-	 *
-	 * @return The shutdown url as string.
-	 */
-	public String getShutdownUrl() {
-		return String.format("%s%s%s", this.getBaseUrl(), this.getApiContext(), this.getShutdownPath());
 	}
 
 	/**

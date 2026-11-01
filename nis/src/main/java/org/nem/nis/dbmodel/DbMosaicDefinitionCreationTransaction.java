@@ -1,7 +1,6 @@
 package org.nem.nis.dbmodel;
 
-import javax.persistence.*;
-import org.hibernate.annotations.Cascade;
+import jakarta.persistence.*;
 
 /**
  * Mosaic definition creation transaction db entity. <br>
@@ -16,7 +15,6 @@ public class DbMosaicDefinitionCreationTransaction extends AbstractBlockTransfer
 	private DbMosaicDefinition mosaicDefinition;
 
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "creationFeeSinkId")
 	private DbAccount creationFeeSink;
 

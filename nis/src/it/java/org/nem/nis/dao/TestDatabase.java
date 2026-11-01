@@ -131,8 +131,8 @@ public class TestDatabase {
 	private List<Account> readAccounts(final MockAccountDao mockAccountDao) {
 		LOGGER.warning("reading accounts");
 		final Session session = this.sessionFactory.openSession();
-		final Query<?> query = session.createQuery("from DbAccount a");
-		final List<DbAccount> dbAccounts = HibernateUtils.listAndCast(query);
+		final Query<DbAccount> query = session.createQuery("from DbAccount a", DbAccount.class);
+		final List<DbAccount> dbAccounts = query.list();
 		session.clear();
 		session.close();
 		final List<Account> accounts = dbAccounts.stream().map(dbAccount -> {

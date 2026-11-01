@@ -15,6 +15,7 @@ import org.springframework.test.context.junit4.*;
 
 @ContextConfiguration(classes = TestConf.class)
 @RunWith(SpringJUnit4ClassRunner.class)
+@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
 public class AccountDaoTest extends AbstractTransactionalJUnit4SpringContextTests {
 	@Autowired
 	private SessionFactory sessionFactory;
@@ -53,7 +54,7 @@ public class AccountDaoTest extends AbstractTransactionalJUnit4SpringContextTest
 		// Arrange
 		final Account account = Utils.generateRandomAccount();
 		final DbAccount dbAccount = new DbAccount(account.getAddress());
-		this.session.saveOrUpdate(dbAccount);
+		DbTestUtils.runInTransaction(this.session, () -> this.session.persist(dbAccount));
 
 		// Act:
 		final DbAccount entity = this.accountDao.getAccountByPrintableAddress(dbAccount.getPrintableKey());

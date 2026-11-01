@@ -1,6 +1,5 @@
 package org.nem.nis.dao.mappers;
 
-import java.math.BigInteger;
 import java.util.function.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
@@ -44,9 +43,9 @@ public class RawMapperUtilsTest {
 	}
 
 	@Test
-	public void mapAccountMapsNonNullBigIntegerIdToNonNullAccount() {
+	public void mapAccountMapsNonNullObjectIdToNonNullAccount() {
 		// Assert:
-		assertNonNullAccountIdIsMappedToNonNullAccount((mapper, id) -> RawMapperUtils.mapAccount(mapper, BigInteger.valueOf(8L)));
+		assertNonNullAccountIdIsMappedToNonNullAccount((mapper, id) -> RawMapperUtils.mapAccount(mapper, (Object) Long.valueOf(8L)));
 	}
 
 	private static void assertNonNullAccountIdIsMappedToNonNullAccount(final BiFunction<IMapper, Long, DbAccount> mapAccount) {
@@ -80,7 +79,7 @@ public class RawMapperUtilsTest {
 	@Test
 	public void mapBlockMapsNonNullObjectToBlockWithNonNullId() {
 		// Act:
-		final DbBlock block = RawMapperUtils.mapBlock(BigInteger.valueOf(8L));
+		final DbBlock block = RawMapperUtils.mapBlock(Long.valueOf(8L));
 
 		// Assert:
 		MatcherAssert.assertThat(block, IsNull.notNullValue());
@@ -103,7 +102,7 @@ public class RawMapperUtilsTest {
 	@Test
 	public void castToLongMapsNonNullObjectToNonNullLong() {
 		// Act:
-		final Long value = RawMapperUtils.castToLong(BigInteger.valueOf(5L));
+		final Long value = RawMapperUtils.castToLong(Long.valueOf(5L));
 
 		// Assert:
 		MatcherAssert.assertThat(value, IsEqual.equalTo(5L));

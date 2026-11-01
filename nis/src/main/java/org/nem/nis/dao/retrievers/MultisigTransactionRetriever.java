@@ -3,9 +3,6 @@ package org.nem.nis.dao.retrievers;
 import java.util.*;
 import java.util.stream.*;
 import org.hibernate.*;
-import org.hibernate.jpa.QueryHints;
-import org.hibernate.query.Query;
-import org.hibernate.type.LongType;
 import org.nem.nis.dao.*;
 import org.nem.nis.dbmodel.*;
 import org.nem.nis.mappers.TransactionRegistry;
@@ -55,11 +52,7 @@ public class MultisigTransactionRetriever implements TransactionRetriever {
 				+ " WHERE accountId=%d AND type=%d AND transactionId < %d " // preserve-newline
 				+ "ORDER BY accountId asc, type asc, transactionId DESC";
 		final String preQueryString = String.format(preQueryTemplate, accountId, type, maxId);
-		final Query<?> preQuery = session.createNativeQuery(preQueryString) // preserve-newline
-				.addScalar("transactionId", LongType.INSTANCE) // preserve-newline
-				.addScalar("height", LongType.INSTANCE) // preserve-newline
-				.setMaxResults(limit);
-		final List<Object[]> list = HibernateUtils.listAndCast(preQuery);
+		final List<Object[]> list = session.createNativeQuery(preQueryString, Object[].class).setMaxResults(limit).list();
 		return list.stream().map(o -> new TransactionIdBlockHeightPair((Long) o[0], (Long) o[1])).collect(Collectors.toList());
 	}
 
@@ -70,14 +63,14 @@ public class MultisigTransactionRetriever implements TransactionRetriever {
 		// joinEntity is one of the TYPE_TO_FIELD_NAME_MAP code constants, never user input;
 		// the inner join also excludes multisig transactions wrapping a different transaction type
 		final List<Long> ids = pairs.stream().map(p -> p.transactionId).collect(Collectors.toList());
-		// DISTINCT (in memory only, not passed to SQL) collapses the duplicate root rows produced by fetching the eager
-		// multisigModifications collection; it keeps the first occurrence, so the id-descending order is preserved
-		final String hql = "SELECT DISTINCT m FROM DbMultisigTransaction m LEFT JOIN FETCH m.sender" // preserve-newline
+		// fetching the eager multisigModifications collection repeats the root rows; Hibernate 6+ collapses them itself (without
+		// a SQL DISTINCT) and keeps the first occurrence, so the id-descending order is preserved
+		final String hql = "SELECT m FROM DbMultisigTransaction m LEFT JOIN FETCH m.sender" // preserve-newline
 				+ " JOIN FETCH m." + joinEntity + " t LEFT JOIN FETCH t.sender" // preserve-newline
 				+ getInnerTransactionFetches(joinEntity) // preserve-newline
 				+ " WHERE m.id IN (:ids) ORDER BY m.id DESC";
 		final List<DbMultisigTransaction> result = session.createQuery(hql, DbMultisigTransaction.class).setParameterList("ids", ids)
-				.setHint(QueryHints.HINT_PASS_DISTINCT_THROUGH, false).list();
+				.list();
 		// we deliberately set multisigSignatureTransactions to lazy, to avoid
 		// duplicates inside other entities within current "joinEntity"
 		// (i.e. TransferTransaction holds mosaics, so each mosaic would get duplicated

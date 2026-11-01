@@ -8,7 +8,8 @@ import org.nem.nis.controller.interceptors.*;
 import org.nem.nis.service.BlockChainLastBlockLayer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.*;
-import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.http.converter.HttpMessageConverters;
+import org.springframework.http.converter.json.JacksonJsonHttpMessageConverter;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.config.annotation.*;
 
@@ -37,16 +38,19 @@ public class NisWebAppInitializer extends WebMvcConfigurationSupport {
 	private LocalHostDetector localHostDetector;
 
 	@Override
-	protected void configureMessageConverters(final List<HttpMessageConverter<?>> converters) {
-		addConvertersForPolicy(converters, new JsonSerializationPolicy(this.accountLookup));
-		addConvertersForPolicy(converters, new BinarySerializationPolicy(this.accountLookup));
-		this.addDefaultHttpMessageConverters(converters);
+	protected void configureMessageConverters(final HttpMessageConverters.ServerBuilder builder) {
+		// custom converters go ahead of the default converters, which the builder already registers
+		addConvertersForPolicy(builder, new JsonSerializationPolicy(this.accountLookup));
+		addConvertersForPolicy(builder, new BinarySerializationPolicy(this.accountLookup));
+
+		// Jackson (pulled in by Flyway) would bean-serialize any object, e.g. the node with its private key
+		builder.configureMessageConvertersList(converters -> converters.removeIf(JacksonJsonHttpMessageConverter.class::isInstance));
 	}
 
-	private static void addConvertersForPolicy(final List<HttpMessageConverter<?>> converters, final SerializationPolicy policy) {
-		converters.add(new DeserializerHttpMessageConverter(policy));
-		converters.add(new SerializableEntityHttpMessageConverter(policy));
-		converters.add(new DeserializableEntityMessageConverter(policy));
+	private static void addConvertersForPolicy(final HttpMessageConverters.ServerBuilder builder, final SerializationPolicy policy) {
+		builder.addCustomConverter(new DeserializerHttpMessageConverter(policy));
+		builder.addCustomConverter(new SerializableEntityHttpMessageConverter(policy));
+		builder.addCustomConverter(new DeserializableEntityMessageConverter(policy));
 	}
 
 	@Override
