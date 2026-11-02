@@ -3,7 +3,7 @@ package org.nem.core.model;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.serialization.*;
@@ -12,15 +12,17 @@ import org.nem.core.time.TimeInstant;
 
 public class BlockFactoryTest {
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotDeserializeUnknownBlock() {
-		// Arrange:
-		final JSONObject object = new JSONObject();
-		object.put("type", 7);
-		final JsonDeserializer deserializer = new JsonDeserializer(object, null);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final JSONObject object = new JSONObject();
+			object.put("type", 7);
+			final JsonDeserializer deserializer = new JsonDeserializer(object, null);
 
-		// Act:
-		BlockFactory.VERIFIABLE.deserialize(deserializer);
+			// Act:
+			BlockFactory.VERIFIABLE.deserialize(deserializer);
+		});
 	}
 
 	@Test

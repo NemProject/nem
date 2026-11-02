@@ -4,16 +4,17 @@ import java.util.*;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.nem.core.model.*;
 import org.nem.core.serialization.JsonSerializer;
 import org.nem.core.test.*;
 import org.nem.nis.test.NisUtils;
 import org.nem.nis.validators.BlockValidator;
 
-@RunWith(Parameterized.class)
+@ParameterizedClass
+@MethodSource("data")
 public class VersionBlockValidatorTest {
 	private final int type;
 
@@ -21,7 +22,6 @@ public class VersionBlockValidatorTest {
 		this.type = type;
 	}
 
-	@Parameterized.Parameters
 	public static Collection<Object[]> data() {
 		return ParameterizedUtils.wrap(Arrays.asList(BlockTypes.NEMESIS, BlockTypes.REGULAR));
 	}

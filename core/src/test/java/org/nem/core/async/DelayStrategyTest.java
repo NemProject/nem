@@ -3,24 +3,26 @@ package org.nem.core.async;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.ExceptionAssert;
 
 public class DelayStrategyTest {
 
 	// region AbstractDelayStrategy
 
-	@Test(expected = IllegalStateException.class)
+	@Test
 	public void cannotCallNextOnStoppedStrategy() {
-		// Arrange:
-		final UniformDelayStrategy strategy = new UniformDelayStrategy(41, 1);
-		strategy.next();
+		Assertions.assertThrows(IllegalStateException.class, () -> {
+			// Arrange:
+			final UniformDelayStrategy strategy = new UniformDelayStrategy(41, 1);
+			strategy.next();
 
-		// Assert:
-		MatcherAssert.assertThat(strategy.shouldStop(), IsEqual.equalTo(true));
+			// Assert:
+			MatcherAssert.assertThat(strategy.shouldStop(), IsEqual.equalTo(true));
 
-		// Act:
-		strategy.next();
+			// Act:
+			strategy.next();
+		});
 	}
 
 	// endregion

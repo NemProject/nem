@@ -47,7 +47,6 @@ public class IsRoundedEqual extends org.hamcrest.BaseMatcher<Double> {
 	 * @param value The value to match.
 	 * @return The matcher.
 	 */
-	@org.hamcrest.Factory
 	public static org.hamcrest.Matcher<Double> equalTo(final Double value) {
 		return equalTo(value, 10);
 	}
@@ -59,7 +58,6 @@ public class IsRoundedEqual extends org.hamcrest.BaseMatcher<Double> {
 	 * @param numPlaces The number of places that each number should be rounded.
 	 * @return The matcher.
 	 */
-	@org.hamcrest.Factory
 	public static <T> org.hamcrest.Matcher<Double> equalTo(final Double value, final int numPlaces) {
 		return new IsRoundedEqual(value, numPlaces);
 	}

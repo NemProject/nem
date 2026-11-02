@@ -3,7 +3,7 @@ package org.nem.nis.validators.integration;
 import java.util.*;
 import java.util.function.Function;
 import net.minidev.json.JSONObject;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.namespace.*;
@@ -20,7 +20,7 @@ import org.nem.nis.test.NisCacheFactory;
 public abstract class AbstractTransactionValidationTest {
 	protected static final TimeInstant CURRENT_TIME = new SystemTimeProvider().getCurrentTime();
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		final MosaicFeeInformation feeInfo = new MosaicFeeInformation(Supply.fromValue(100_000_000), 3);
 		final Set<MosaicId> knownMosaicIds = new HashSet<MosaicId>() {
@@ -33,7 +33,7 @@ public abstract class AbstractTransactionValidationTest {
 		NemGlobals.setTransactionFeeCalculator(new TransactionFeeCalculatorBeforeFork(id -> knownMosaicIds.contains(id) ? feeInfo : null));
 	}
 
-	@After
+	@AfterEach
 	public void destroy() {
 		Utils.resetGlobals();
 	}

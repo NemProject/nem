@@ -2,7 +2,7 @@ package org.nem.nis.dao;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.TransactionTypes;
 import org.nem.nis.dbmodel.*;
 

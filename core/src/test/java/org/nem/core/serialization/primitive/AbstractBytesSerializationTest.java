@@ -1,6 +1,6 @@
 package org.nem.core.serialization.primitive;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.nem.core.serialization.*;
 
 public abstract class AbstractBytesSerializationTest<TSerializer extends Serializer, TDeserializer extends Deserializer>

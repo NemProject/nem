@@ -2,7 +2,7 @@ package org.nem.core.utils;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class StringUtilsTest {
 

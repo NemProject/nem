@@ -1,6 +1,6 @@
 package org.nem.core.crypto;
 
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class DsaSignerPerfITCase {
 
@@ -39,8 +39,7 @@ public class DsaSignerPerfITCase {
 		// Assert:
 		final long timeInMicroSeconds = (stop - start) * 1000 / numTimedIterations;
 		System.out.println(String.format("verify needs %d micro seconds.", timeInMicroSeconds));
-		Assert.assertTrue(
-				String.format("verify needs %d micro seconds (expected less than %d micro seconds)", timeInMicroSeconds, threshold),
-				timeInMicroSeconds < threshold);
+		Assertions.assertTrue(timeInMicroSeconds < threshold,
+				String.format("verify needs %d micro seconds (expected less than %d micro seconds)", timeInMicroSeconds, threshold));
 	}
 }

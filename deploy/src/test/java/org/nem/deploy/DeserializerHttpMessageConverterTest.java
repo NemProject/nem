@@ -4,7 +4,7 @@ import java.util.List;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.serialization.*;
 import org.nem.core.test.MockSerializableEntity;
@@ -107,15 +107,17 @@ public class DeserializerHttpMessageConverterTest {
 
 	// region write
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void writeIsUnsupported() throws Exception {
-		// Arrange:
-		final MediaType supportedType = new MediaType("application", "json");
-		final DeserializerHttpMessageConverter mc = createMessageConverter();
-		final JsonDeserializer deserializer = new JsonDeserializer(new JSONObject(), new DeserializationContext(null));
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final MediaType supportedType = new MediaType("application", "json");
+			final DeserializerHttpMessageConverter mc = createMessageConverter();
+			final JsonDeserializer deserializer = new JsonDeserializer(new JSONObject(), new DeserializationContext(null));
 
-		// Act:
-		mc.write(deserializer, supportedType, new MockHttpOutputMessage());
+			// Act:
+			mc.write(deserializer, supportedType, new MockHttpOutputMessage());
+		});
 	}
 
 	// endregion

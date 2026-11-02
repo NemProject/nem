@@ -2,7 +2,7 @@ package org.nem.nis;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.model.primitive.Supply;
@@ -12,7 +12,7 @@ import org.nem.nis.state.*;
 public class NemNamespaceEntryTest {
 	private static final Supply NEM_XEM_SUPPLY = Supply.fromValue(8_999_999_999L);
 
-	@After
+	@AfterEach
 	public void resetDefaultNamespaceEntry() {
 		NemNamespaceEntry.resetToDefault();
 	}

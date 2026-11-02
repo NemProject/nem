@@ -3,7 +3,7 @@ package org.nem.core.node;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 
@@ -114,10 +114,12 @@ public class NodeTest {
 		MatcherAssert.assertThat(node.getEndpoint(), IsSame.sameInstance(endpoint));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotChangeEndpointToNull() {
-		// Act:
-		new Node(DEFAULT_IDENTITY, DEFAULT_ENDPOINT).setEndpoint(null);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new Node(DEFAULT_IDENTITY, DEFAULT_ENDPOINT).setEndpoint(null);
+		});
 	}
 
 	@Test
@@ -133,10 +135,12 @@ public class NodeTest {
 		MatcherAssert.assertThat(node.getMetaData(), IsSame.sameInstance(metaData));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotChangeMetaDataToNull() {
-		// Act:
-		new Node(DEFAULT_IDENTITY, DEFAULT_ENDPOINT).setMetaData(null);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new Node(DEFAULT_IDENTITY, DEFAULT_ENDPOINT).setMetaData(null);
+		});
 	}
 
 	// endregion

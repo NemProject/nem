@@ -5,10 +5,9 @@ import java.util.function.Supplier;
 import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
@@ -18,11 +17,11 @@ import org.nem.core.time.TimeInstant;
 import org.nem.nis.dbmodel.*;
 import org.nem.nis.test.DbTestUtils;
 
-@RunWith(Enclosed.class)
 @SuppressWarnings("rawtypes")
 public class BlockModelToDbModelMappingTest {
 
-	public static class General {
+	@Nested
+	public class General {
 
 		// region no transaction mapping
 
@@ -178,15 +177,16 @@ public class BlockModelToDbModelMappingTest {
 
 	// region PerTransaction
 
-	@RunWith(Parameterized.class)
-	public static class PerTransaction {
+	@ParameterizedClass
+	@MethodSource("data")
+	@Nested
+	public class PerTransaction {
 		private final TransactionRegistry.Entry<? extends AbstractTransfer, ? extends Transaction> entry;
 
 		public PerTransaction(final int type) {
 			this.entry = TransactionRegistry.findByType(type);
 		}
 
-		@Parameterized.Parameters
 		public static Collection<Object[]> data() {
 			return ParameterizedUtils.wrap(TransactionTypes.getBlockEmbeddableTypes());
 		}

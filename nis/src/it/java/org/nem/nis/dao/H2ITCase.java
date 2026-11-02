@@ -5,12 +5,12 @@ import java.sql.*;
 import java.util.logging.Logger;
 import java.util.stream.*;
 import org.apache.commons.lang3.StringUtils;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class H2ITCase {
 	private static final Logger LOGGER = Logger.getLogger(H2ITCase.class.getName());
 
-	@Ignore
+	@Disabled
 	@Test
 	public void h2MemoryTest() {
 		final H2Database db = new H2Database("test");

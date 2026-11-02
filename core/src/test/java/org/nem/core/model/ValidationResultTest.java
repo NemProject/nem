@@ -3,7 +3,7 @@ package org.nem.core.model;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 @SuppressWarnings("serial")
 public class ValidationResultTest {
@@ -28,10 +28,12 @@ public class ValidationResultTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(ValidationResult.FAILURE_SIGNATURE_NOT_VERIFIABLE));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotCreateResultAroundUnknownValue() {
-		// Assert:
-		ValidationResult.fromValue(1337);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Assert:
+			ValidationResult.fromValue(1337);
+		});
 	}
 
 	// endregion

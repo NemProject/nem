@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.function.Function;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.test.*;
 
@@ -144,16 +144,18 @@ public abstract class AccountCacheTest<T extends ExtendedAccountCache<T>> {
 
 	// region findByAddress
 
-	@Test(expected = MissingResourceException.class)
+	@Test
 	public void findByAddressFailsIfAddressIsInvalid() {
-		// Arrange:
-		final AccountCache cache = this.createAccountCache();
-		final Address address = Address.fromPublicKey(Utils.generateRandomPublicKey());
-		final String realAddress = address.getEncoded();
-		final String fakeAddress = realAddress.substring(0, realAddress.length() - 1);
+		Assertions.assertThrows(MissingResourceException.class, () -> {
+			// Arrange:
+			final AccountCache cache = this.createAccountCache();
+			final Address address = Address.fromPublicKey(Utils.generateRandomPublicKey());
+			final String realAddress = address.getEncoded();
+			final String fakeAddress = realAddress.substring(0, realAddress.length() - 1);
 
-		// Act:
-		cache.findByAddress(Address.fromEncoded(fakeAddress));
+			// Act:
+			cache.findByAddress(Address.fromEncoded(fakeAddress));
+		});
 	}
 
 	@Test
@@ -213,14 +215,16 @@ public abstract class AccountCacheTest<T extends ExtendedAccountCache<T>> {
 		this.assertFindByAddressReturnsNonCachedAccount(address, cache -> cache.findByAddress(address, a -> true));
 	}
 
-	@Test(expected = MissingResourceException.class)
+	@Test
 	public void findByAddressFailsIfEncodedAddressIsNotFoundAndCustomValidatorFails() {
-		// Arrange:
-		final AccountCache cache = this.createAccountCache();
-		final Address address = Utils.generateRandomAddress();
+		Assertions.assertThrows(MissingResourceException.class, () -> {
+			// Arrange:
+			final AccountCache cache = this.createAccountCache();
+			final Address address = Utils.generateRandomAddress();
 
-		// Assert:
-		cache.findByAddress(address, a -> false);
+			// Assert:
+			cache.findByAddress(address, a -> false);
+		});
 	}
 
 	private void assertFindByAddressReturnsNonCachedAccount(final Address address, final Function<AccountCache, Account> findByAddress) {

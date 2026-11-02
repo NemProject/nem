@@ -3,7 +3,7 @@ package org.nem.peer;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.primitive.*;
 import org.nem.core.node.*;
@@ -262,18 +262,20 @@ public class PeerNetworkStateTest {
 		MatcherAssert.assertThat(pair2.getExperience().successfulCalls().get(), IsEqual.equalTo(7L));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBatchSetLocalExperiences() {
-		// Arrange:
-		final NodeExperiences experiences = new NodeExperiences();
-		final PeerNetworkState state = new PeerNetworkState(createTestConfig(), experiences, new NodeCollection());
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final NodeExperiences experiences = new NodeExperiences();
+			final PeerNetworkState state = new PeerNetworkState(createTestConfig(), experiences, new NodeCollection());
 
-		final List<NodeExperiencePair> pairs = new ArrayList<>();
-		pairs.add(new NodeExperiencePair(NodeUtils.createNodeWithPort(81), PeerUtils.createNodeExperience(14)));
-		pairs.add(new NodeExperiencePair(NodeUtils.createNodeWithPort(83), PeerUtils.createNodeExperience(44)));
+			final List<NodeExperiencePair> pairs = new ArrayList<>();
+			pairs.add(new NodeExperiencePair(NodeUtils.createNodeWithPort(81), PeerUtils.createNodeExperience(14)));
+			pairs.add(new NodeExperiencePair(NodeUtils.createNodeWithPort(83), PeerUtils.createNodeExperience(44)));
 
-		// Act:
-		state.setRemoteNodeExperiences(new NodeExperiencesPair(state.getLocalNode(), pairs), new TimeInstant(123));
+			// Act:
+			state.setRemoteNodeExperiences(new NodeExperiencesPair(state.getLocalNode(), pairs), new TimeInstant(123));
+		});
 	}
 
 	@Test

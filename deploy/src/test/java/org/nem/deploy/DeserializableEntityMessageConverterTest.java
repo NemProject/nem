@@ -5,7 +5,7 @@ import java.util.List;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
@@ -133,46 +133,54 @@ public class DeserializableEntityMessageConverterTest {
 		Mockito.verify(policy, Mockito.times(1)).fromStream(message.getBody());
 	}
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void readIsUnsupportedForCompatibleTypeWithConstructorThatThrowsCheckedException() throws Exception {
-		// Arrange:
-		final DeserializableEntityMessageConverter mc = createMessageConverter();
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final DeserializableEntityMessageConverter mc = createMessageConverter();
 
-		// Act:
-		mc.read(ObjectWithConstructorThatThrowsCheckedException.class, new MockHttpInputMessage(new JSONObject()));
+			// Act:
+			mc.read(ObjectWithConstructorThatThrowsCheckedException.class, new MockHttpInputMessage(new JSONObject()));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void readIsUnsupportedForCompatibleTypeWithConstructorThatThrowsUncheckedException() throws Exception {
-		// Arrange:
-		final DeserializableEntityMessageConverter mc = createMessageConverter();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final DeserializableEntityMessageConverter mc = createMessageConverter();
 
-		// Act:
-		mc.read(ObjectWithConstructorThatThrowsUncheckedException.class, new MockHttpInputMessage(new JSONObject()));
+			// Act:
+			mc.read(ObjectWithConstructorThatThrowsUncheckedException.class, new MockHttpInputMessage(new JSONObject()));
+		});
 	}
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void readIsUnsupportedForTypeWithoutDeserializerConstructor() throws Exception {
-		// Arrange:
-		final DeserializableEntityMessageConverter mc = createMessageConverter();
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final DeserializableEntityMessageConverter mc = createMessageConverter();
 
-		// Act:
-		mc.read(ObjectWithoutDeserializerConstructor.class, new MockHttpInputMessage(new JSONObject()));
+			// Act:
+			mc.read(ObjectWithoutDeserializerConstructor.class, new MockHttpInputMessage(new JSONObject()));
+		});
 	}
 
 	// endregion
 
 	// region write
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void writeIsUnsupported() throws Exception {
-		// Arrange:
-		final MediaType supportedType = new MediaType("application", "json");
-		final DeserializableEntityMessageConverter mc = createMessageConverter();
-		final JsonDeserializer deserializer = new JsonDeserializer(new JSONObject(), new DeserializationContext(null));
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final MediaType supportedType = new MediaType("application", "json");
+			final DeserializableEntityMessageConverter mc = createMessageConverter();
+			final JsonDeserializer deserializer = new JsonDeserializer(new JSONObject(), new DeserializationContext(null));
 
-		// Act:
-		mc.write(deserializer, supportedType, new MockHttpOutputMessage());
+			// Act:
+			mc.write(deserializer, supportedType, new MockHttpOutputMessage());
+		});
 	}
 
 	// endregion

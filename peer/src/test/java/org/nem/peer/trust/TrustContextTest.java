@@ -3,7 +3,7 @@ package org.nem.peer.trust;
 import java.util.HashSet;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsSame;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.node.Node;
 import org.nem.core.test.NodeUtils;
 import org.nem.peer.trust.score.NodeExperiences;

@@ -7,9 +7,7 @@ import java.util.function.*;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
@@ -26,14 +24,14 @@ import org.nem.nis.test.*;
 import org.nem.nis.validators.*;
 import org.nem.nis.validators.transaction.*;
 
-@RunWith(Enclosed.class)
 public class DefaultUnconfirmedStateTest {
 	private static final int CONFIRMED_BLOCK_HEIGHT = 3452;
 	private static final int CURRENT_TIME = UnconfirmedTransactionsTestUtils.CURRENT_TIME;
 
 	// region getUnconfirmedBalance
 
-	public static class UnconfirmedBalanceTest {
+	@Nested
+	public class UnconfirmedBalanceTest {
 
 		@Test
 		public void getUnconfirmedBalanceReturnsConfirmedBalanceWhenNoPendingTransactionsImpactAccount() {
@@ -80,7 +78,8 @@ public class DefaultUnconfirmedStateTest {
 
 	// region getUnconfirmedMosaicBalance
 
-	public static class UnconfirmedMosaicBalanceTest {
+	@Nested
+	public class UnconfirmedMosaicBalanceTest {
 
 		@Test
 		public void getUnconfirmedMosaicBalanceReturnsConfirmedMosaicBalanceWhenNoPendingTransactionsImpactAccount() {
@@ -465,7 +464,8 @@ public class DefaultUnconfirmedStateTest {
 
 	// region AddExistingTest
 
-	public static class AddExistingTest extends AbstractAddTest {
+	@Nested
+	public class AddExistingTest extends AbstractAddTest {
 
 		@Override
 		protected ValidationResult add(final UnconfirmedState state, final Transaction transaction) {
@@ -531,7 +531,8 @@ public class DefaultUnconfirmedStateTest {
 		}
 	}
 
-	public static class AddNewTest extends AbstractAddNewTest {
+	@Nested
+	public class AddNewTest extends AbstractAddNewTest {
 
 		@Override
 		protected ValidationResult add(final UnconfirmedState state, final Transaction transaction) {
@@ -548,7 +549,8 @@ public class DefaultUnconfirmedStateTest {
 
 	// region AddNewBatchTest
 
-	public static class AddNewBatchTest extends AbstractAddNewTest {
+	@Nested
+	public class AddNewBatchTest extends AbstractAddNewTest {
 
 		@Override
 		protected ValidationResult add(final UnconfirmedState state, final Transaction transaction) {

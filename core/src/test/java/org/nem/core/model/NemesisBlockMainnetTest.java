@@ -7,16 +7,13 @@ import java.util.stream.Collectors;
 import org.apache.commons.io.IOUtils;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.primitive.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 import org.nem.core.time.TimeInstant;
 
-@RunWith(Enclosed.class)
 public class NemesisBlockMainnetTest {
 	private static final NetworkInfo NETWORK_INFO = NetworkInfos.getMainNetworkInfo();
 	private static final NemesisBlockInfo NEMESIS_BLOCK_INFO = NETWORK_INFO.getNemesisBlockInfo();
@@ -26,12 +23,12 @@ public class NemesisBlockMainnetTest {
 	private static final Amount EXPECTED_MULTISIG_AGGREGATE_FEE = Amount.fromNem(2 * (5 + 3 * 4) + 2 * (5 + 3 * 5) + 2 * (5 + 3 * 6));
 	private static final int EXPECTED_VERSION = 0x68000001;
 
-	@BeforeClass
+	@BeforeAll
 	public static void initNetwork() {
 		NetworkInfos.setDefault(NETWORK_INFO);
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void resetNetwork() {
 		NetworkInfos.setDefault(null);
 	}
@@ -176,7 +173,8 @@ public class NemesisBlockMainnetTest {
 
 	// region basic
 
-	public static class ResourceNemesisBlockTest extends AbstractNemesisBlockTest {
+	@Nested
+	public class ResourceNemesisBlockTest extends AbstractNemesisBlockTest {
 
 		@Override
 		protected Block loadNemesisBlock(final MockAccountLookup accountLookup) {
@@ -184,7 +182,8 @@ public class NemesisBlockMainnetTest {
 		}
 	}
 
-	public static class BinaryNemesisBlockTest extends AbstractNemesisBlockTest {
+	@Nested
+	public class BinaryNemesisBlockTest extends AbstractNemesisBlockTest {
 
 		@Test
 		public void nemesisBlockCannotBeLoadedFromBlobWithIncorrectType() {

@@ -3,7 +3,7 @@ package org.nem.nis.dbmodel;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.*;
 
 public class DbMosaicDefinitionSupplyTupleTest {

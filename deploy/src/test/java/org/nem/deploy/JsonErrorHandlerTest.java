@@ -11,7 +11,7 @@ import org.eclipse.jetty.ee11.servlet.*;
 import org.eclipse.jetty.server.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.connect.ErrorResponse;
 import org.nem.core.serialization.JsonDeserializer;

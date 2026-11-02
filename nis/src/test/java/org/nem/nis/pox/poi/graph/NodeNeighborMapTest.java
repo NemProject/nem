@@ -2,7 +2,7 @@ package org.nem.nis.pox.poi.graph;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.math.*;
 import org.nem.core.model.primitive.NodeId;
 import org.nem.core.test.*;

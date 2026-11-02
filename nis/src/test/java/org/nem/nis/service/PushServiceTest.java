@@ -2,7 +2,7 @@ package org.nem.nis.service;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.crypto.KeyPair;
 import org.nem.core.model.*;
@@ -20,7 +20,7 @@ import org.nem.peer.*;
 public class PushServiceTest {
 	private static final int BASE_TIME = 1122448;
 
-	@After
+	@AfterEach
 	public void resetNetwork() {
 		NetworkInfos.setDefault(null);
 	}

@@ -5,8 +5,8 @@ import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nem.core.model.Address;
 import org.nem.core.model.mosaic.MosaicId;
 import org.nem.core.model.namespace.NamespaceId;
@@ -16,11 +16,10 @@ import org.nem.nis.dbmodel.DbMosaicDefinition;
 import org.nem.nis.test.DbTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@ExtendWith(SpringExtension.class)
 public class MosaicDefinitionRetrieverTest {
 
 	@Autowired
@@ -28,7 +27,7 @@ public class MosaicDefinitionRetrieverTest {
 
 	private Session session;
 
-	@Before
+	@BeforeEach
 	public void createDb() {
 		this.session = this.sessionFactory.openSession();
 		DbTestUtils.runInTransaction(this.session, () -> {
@@ -37,7 +36,7 @@ public class MosaicDefinitionRetrieverTest {
 		});
 	}
 
-	@After
+	@AfterEach
 	public void destroyDb() {
 		DbTestUtils.dbCleanup(this.session);
 		this.session.close();

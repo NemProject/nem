@@ -4,7 +4,7 @@ import java.math.BigInteger;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
 
@@ -52,48 +52,60 @@ public class SignatureTest {
 		MatcherAssert.assertThat(signature.getS(), IsEqual.equalTo(originalSignature.getS()));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void bigIntegerCtorFailsIfRIsToLarge() {
-		// Arrange:
-		final BigInteger r = BigInteger.ONE.shiftLeft(256);
-		final BigInteger s = new BigInteger("12351234");
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final BigInteger r = BigInteger.ONE.shiftLeft(256);
+			final BigInteger s = new BigInteger("12351234");
 
-		// Act:
-		new Signature(r, s);
+			// Act:
+			new Signature(r, s);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void bigIntegerCtorFailsIfSIsToLarge() {
-		// Arrange:
-		final BigInteger r = new BigInteger("12351234");
-		final BigInteger s = BigInteger.ONE.shiftLeft(256);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final BigInteger r = new BigInteger("12351234");
+			final BigInteger s = BigInteger.ONE.shiftLeft(256);
 
-		// Act:
-		new Signature(r, s);
+			// Act:
+			new Signature(r, s);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void byteArrayCtorFailsIfByteArrayIsTooSmall() {
-		// Act:
-		new Signature(new byte[63]);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new Signature(new byte[63]);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void byteArrayCtorFailsIfByteArrayIsTooLarge() {
-		// Act:
-		new Signature(new byte[65]);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new Signature(new byte[65]);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void binaryCtorFailsIfByteArrayOfRIsTooLarge() {
-		// Act:
-		new Signature(new byte[33], new byte[32]);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new Signature(new byte[33], new byte[32]);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void binaryCtorFailsIfByteArrayOfSIsTooLarge() {
-		// Act:
-		new Signature(new byte[32], new byte[33]);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new Signature(new byte[32], new byte[33]);
+		});
 	}
 
 	@Test

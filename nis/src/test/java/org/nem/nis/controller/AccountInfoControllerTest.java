@@ -6,9 +6,7 @@ import java.util.stream.Collectors;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.*;
 import org.nem.core.model.ncc.*;
@@ -28,7 +26,6 @@ import org.nem.nis.state.*;
 import org.nem.nis.test.NisUtils;
 import org.nem.specific.deploy.NisConfiguration;
 
-@RunWith(Enclosed.class)
 public class AccountInfoControllerTest {
 
 	private static abstract class AccountStatusTestBase {
@@ -220,7 +217,8 @@ public class AccountInfoControllerTest {
 		protected abstract AccountMetaDataPair getAccountMetaDataPair(final TestContext context);
 	}
 
-	public static class AccountGetTest extends AccountGetTestBase {
+	@Nested
+	public class AccountGetTest extends AccountGetTestBase {
 
 		@Override
 		protected AccountMetaDataPair getAccountMetaDataPair(final TestContext context) {
@@ -228,7 +226,8 @@ public class AccountInfoControllerTest {
 		}
 	}
 
-	public static class AccountGetFromPublicKeyTest extends AccountGetTestBase {
+	@Nested
+	public class AccountGetFromPublicKeyTest extends AccountGetTestBase {
 
 		@Override
 		protected AccountMetaDataPair getAccountMetaDataPair(final TestContext context) {
@@ -265,7 +264,8 @@ public class AccountInfoControllerTest {
 		protected abstract AccountMetaDataPair getAccountMetaDataPair(final TestContext context);
 	}
 
-	public static class AccountGetForwardedTest extends AccountForwardedGetTestBase {
+	@Nested
+	public class AccountGetForwardedTest extends AccountForwardedGetTestBase {
 
 		@Override
 		protected AccountMetaDataPair getAccountMetaDataPair(final TestContext context) {
@@ -276,7 +276,8 @@ public class AccountInfoControllerTest {
 		}
 	}
 
-	public static class AccountGetForwardedFromPublicKeyTest extends AccountForwardedGetTestBase {
+	@Nested
+	public class AccountGetForwardedFromPublicKeyTest extends AccountForwardedGetTestBase {
 
 		@Override
 		protected AccountMetaDataPair getAccountMetaDataPair(final TestContext context) {
@@ -287,7 +288,8 @@ public class AccountInfoControllerTest {
 		}
 	}
 
-	public static class AccountGetBatchTest extends AccountGetTestBase {
+	@Nested
+	public class AccountGetBatchTest extends AccountGetTestBase {
 
 		@Override
 		protected AccountMetaDataPair getAccountMetaDataPair(final TestContext context) {
@@ -324,7 +326,8 @@ public class AccountInfoControllerTest {
 		}
 	}
 
-	public static class AccountHistoricalDataGetTest {
+	@Nested
+	public class AccountHistoricalDataGetTest {
 
 		@Test
 		public void accountHistoricalDataGetCanReturnSingleHistoricalDataPoint() {
@@ -422,7 +425,8 @@ public class AccountInfoControllerTest {
 		}
 	}
 
-	public static class AccountHistoricalDataGetBatchTest {
+	@Nested
+	public class AccountHistoricalDataGetBatchTest {
 		private static JSONObject createValidJsonObject(final Collection<SerializableAccountId> accountIds, long startHeight,
 				long endHeight, long increment) {
 			final JsonSerializer serializer = new JsonSerializer();
@@ -588,7 +592,8 @@ public class AccountInfoControllerTest {
 		}
 	}
 
-	public static class AccountStatusTest extends AccountStatusTestBase {
+	@Nested
+	public class AccountStatusTest extends AccountStatusTestBase {
 
 		@Override
 		protected AccountMetaData getAccountInfo(final TestContext context) {

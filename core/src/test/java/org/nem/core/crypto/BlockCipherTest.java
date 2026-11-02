@@ -2,7 +2,7 @@ package org.nem.core.crypto;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.Utils;
 
 public abstract class BlockCipherTest {

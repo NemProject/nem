@@ -11,15 +11,12 @@ import org.apache.http.client.methods.HttpRequestBase;
 import org.apache.http.entity.ContentType;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.serialization.Deserializer;
 import org.nem.core.test.*;
 import org.nem.core.utils.ExceptionUtils;
 
-@RunWith(Enclosed.class)
 public class HttpMethodClientTest {
 	private static final HttpDeserializerResponseStrategy DEFAULT_STRATEGY = new HttpJsonResponseStrategy(null);
 	private static final int GOOD_TIMEOUT = 15000;
@@ -29,13 +26,15 @@ public class HttpMethodClientTest {
 		return client.post(url, new HttpJsonPostRequest(new MockSerializableEntity()), responseStrategy);
 	}
 
-	public static class GetMethodTest extends TestRunner {
+	@Nested
+	public class GetMethodTest extends TestRunner {
 		public GetMethodTest() {
 			super("GET", HttpMethodClient::get);
 		}
 	}
 
-	public static class PostMethodTest extends TestRunner {
+	@Nested
+	public class PostMethodTest extends TestRunner {
 		public PostMethodTest() {
 			super("POST", HttpMethodClientTest::sendPost);
 		}
@@ -134,29 +133,33 @@ public class HttpMethodClientTest {
 			});
 		}
 
-		@Test(expected = InactivePeerException.class)
+		@Test
 		public void sendThrowsInactivePeerExceptionOnConnectionTimeout() {
-			this.runTestWithTimeoutService((mockService, requestUrl) -> {
-				// Arrange:
-				// - stop the service so that it's no longer running and will reject connections
-				mockService.stop();
-				final HttpMethodClient<Deserializer> client = new HttpMethodClient<>(500, GOOD_TIMEOUT, GOOD_TIMEOUT);
+			Assertions.assertThrows(InactivePeerException.class, () -> {
+				this.runTestWithTimeoutService((mockService, requestUrl) -> {
+					// Arrange:
+					// - stop the service so that it's no longer running and will reject connections
+					mockService.stop();
+					final HttpMethodClient<Deserializer> client = new HttpMethodClient<>(500, GOOD_TIMEOUT, GOOD_TIMEOUT);
 
-				// Act:
-				this.strategy.send(client, this.stringToUrl(requestUrl), DEFAULT_STRATEGY).get();
+					// Act:
+					this.strategy.send(client, this.stringToUrl(requestUrl), DEFAULT_STRATEGY).get();
+				});
 			});
 		}
 
-		@Test(expected = BusyPeerException.class)
+		@Test
 		public void sendThrowsBusyPeerExceptionOnSocketTimeout() {
-			this.runTestWithTimeoutService((mockService, requestUrl) -> {
-				// Arrange:
-				// - delay every response to simulate a socket timeout
-				mockService.setGlobalFixedDelay(10000);
-				final HttpMethodClient<Deserializer> client = new HttpMethodClient<>(GOOD_TIMEOUT, 500, GOOD_TIMEOUT);
+			Assertions.assertThrows(BusyPeerException.class, () -> {
+				this.runTestWithTimeoutService((mockService, requestUrl) -> {
+					// Arrange:
+					// - delay every response to simulate a socket timeout
+					mockService.setGlobalFixedDelay(10000);
+					final HttpMethodClient<Deserializer> client = new HttpMethodClient<>(GOOD_TIMEOUT, 500, GOOD_TIMEOUT);
 
-				// Act:
-				this.strategy.send(client, this.stringToUrl(requestUrl), DEFAULT_STRATEGY).get();
+					// Act:
+					this.strategy.send(client, this.stringToUrl(requestUrl), DEFAULT_STRATEGY).get();
+				});
 			});
 		}
 
@@ -208,47 +211,56 @@ public class HttpMethodClientTest {
 			return createBuilder.apply(WireMock.urlEqualTo(uri)).willReturn(responseDefinitionBuilder);
 		}
 
-		@Test(expected = CancellationException.class)
+		@Test
 		public void sendThrowsCancellationExceptionOnCancel() {
-			this.runTestJsonWithMockService((mockService, requestUrl) -> {
-				// Arrange:
-				final HttpMethodClient<Deserializer> client = createClient(1);
+			Assertions.assertThrows(CancellationException.class, () -> {
+				this.runTestJsonWithMockService((mockService, requestUrl) -> {
+					// Arrange:
+					final HttpMethodClient<Deserializer> client = createClient(1);
 
-				// Act:
-				final HttpMethodClient.AsyncToken<Deserializer> token = this.strategy.send(client, this.stringToUrl(requestUrl),
-						DEFAULT_STRATEGY);
-				token.abort();
-				token.get();
+					// Act:
+					final HttpMethodClient.AsyncToken<Deserializer> token = this.strategy.send(client, this.stringToUrl(requestUrl),
+							DEFAULT_STRATEGY);
+					token.abort();
+					token.get();
+				});
 			});
 		}
 
-		@Test(expected = FatalPeerException.class)
+		@Test
 		@SuppressWarnings("deprecation") // only the java.net.URL ctor (deprecated in JDK 20) can build a url that URI cannot parse
 		public void sendThrowsFatalPeerExceptionOnUriError() throws MalformedURLException {
-			// Arrange:
-			final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
-			final URL url = new URL(MALFORMED_URI);
+			Assertions.assertThrows(FatalPeerException.class, () -> {
+				// Arrange:
+				final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
+				final URL url = new URL(MALFORMED_URI);
 
-			// Act:
-			this.strategy.send(client, url, DEFAULT_STRATEGY).get();
+				// Act:
+				this.strategy.send(client, url, DEFAULT_STRATEGY).get();
+			});
 		}
 
-		@Test(expected = FatalPeerException.class)
+		@Test
 		public void sendThrowsFatalPeerExceptionOnClientProtocolError() {
-			// Arrange:
-			final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
+			Assertions.assertThrows(FatalPeerException.class, () -> {
+				// Arrange:
+				final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
 
-			// Act:
-			this.strategy.send(client, this.stringToUrl(HOST_LESS_URI), DEFAULT_STRATEGY).get();
+				// Act:
+				this.strategy.send(client, this.stringToUrl(HOST_LESS_URI), DEFAULT_STRATEGY).get();
+			});
 		}
 
-		@Test(expected = CancellationException.class)
+		@Test
 		public void sendIsCancelledIfOperationTakesTooLong() {
-			// Arrange:
-			final HttpMethodClient<Deserializer> client = new HttpMethodClient<>(100 * GOOD_TIMEOUT, 100 * GOOD_TIMEOUT, GOOD_TIMEOUT / 20);
+			Assertions.assertThrows(CancellationException.class, () -> {
+				// Arrange:
+				final HttpMethodClient<Deserializer> client = new HttpMethodClient<>(100 * GOOD_TIMEOUT, 100 * GOOD_TIMEOUT,
+						GOOD_TIMEOUT / 20);
 
-			// Act:
-			this.strategy.send(client, this.stringToUrl("http://10.255.255.1"), DEFAULT_STRATEGY).get();
+				// Act:
+				this.strategy.send(client, this.stringToUrl("http://10.255.255.1"), DEFAULT_STRATEGY).get();
+			});
 		}
 
 		private URL stringToUrl(final String s) {

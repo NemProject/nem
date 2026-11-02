@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.*;
@@ -21,12 +21,12 @@ import org.nem.nis.test.*;
 
 public class DefaultMapperFactoryTest {
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		Utils.setupGlobals();
 	}
 
-	@After
+	@AfterEach
 	public void destroy() {
 		Utils.resetGlobals();
 	}

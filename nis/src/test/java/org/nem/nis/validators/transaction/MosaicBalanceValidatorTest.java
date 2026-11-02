@@ -3,9 +3,7 @@ package org.nem.nis.validators.transaction;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.namespace.*;
@@ -17,12 +15,12 @@ import org.nem.nis.cache.*;
 import org.nem.nis.test.*;
 import org.nem.nis.validators.*;
 
-@RunWith(Enclosed.class)
 public class MosaicBalanceValidatorTest {
 	// id of a mosaic with a (self) levy
 	private static final int MOSAIC_WITH_LEVY_ID = 999;
 
-	public static class NoBalanceChangeMosaicBalanceValidatorTest {
+	@Nested
+	public class NoBalanceChangeMosaicBalanceValidatorTest {
 
 		@Test
 		public void otherNotificationsAreIgnored() {
@@ -41,7 +39,8 @@ public class MosaicBalanceValidatorTest {
 
 	// region single mosaic transfer
 
-	public static class SingleTransferTransactionMosaicBalanceValidatorTest extends AbstractMosaicBalanceValidatorTest {
+	@Nested
+	public class SingleTransferTransactionMosaicBalanceValidatorTest extends AbstractMosaicBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final long delta) {
@@ -55,7 +54,8 @@ public class MosaicBalanceValidatorTest {
 		}
 	}
 
-	public static class SingleTransferTransactionMosaicBalanceWithLevyValidatorTest extends AbstractMosaicBalanceValidatorTest {
+	@Nested
+	public class SingleTransferTransactionMosaicBalanceWithLevyValidatorTest extends AbstractMosaicBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final long delta) {
@@ -76,7 +76,8 @@ public class MosaicBalanceValidatorTest {
 
 	// region multiple mosaic transfers
 
-	public static class MultipleTransferTransactionsMosaicBalanceValidatorTest extends AbstractMosaicBalanceValidatorTest {
+	@Nested
+	public class MultipleTransferTransactionsMosaicBalanceValidatorTest extends AbstractMosaicBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final long delta) {

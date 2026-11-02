@@ -4,7 +4,7 @@ import java.text.DecimalFormat;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.utils.FormatUtils;
 
 @SuppressWarnings("PointlessBooleanExpression")
@@ -86,7 +86,7 @@ public class TimeSynchronizationITCase {
 		this.assertNetworkTimeConvergesAndDoesNotShiftInFriendlyButRealisticEnvironment(settings, 2 * Network.HOUR, 10 * Network.MINUTE);
 	}
 
-	@Ignore
+	@Disabled
 	@Test
 	public void unstableClockWithoutPeriodicClockAdjustmentDoesNotProduceShiftInFriendlyEnvironment() {
 		// this test usually fails for an obvious reason:

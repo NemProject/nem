@@ -2,7 +2,7 @@ package org.nem.peer;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.KeyPair;
 import org.nem.core.model.HashUtils;
 import org.nem.core.node.NodeIdentity;
@@ -43,21 +43,23 @@ public class SecureSerializableEntityTest {
 		MatcherAssert.assertThat(secureEntity.getIdentity(), IsEqual.equalTo(identity));
 	}
 
-	@Test(expected = ImpersonatingPeerException.class)
+	@Test
 	public void secureEntityGetEntityFailsIfPeerIsImpersonating() {
-		// Arrange:
-		final MockSerializableEntity entity = new MockSerializableEntity(1, "blah", 44);
-		final NodeIdentity identity1 = new NodeIdentity(new KeyPair());
-		final NodeIdentity identity2 = new NodeIdentity(new KeyPair());
-		final SecureSerializableEntity<?> secureEntity = new SecureSerializableEntity<>(entity, identity1);
+		Assertions.assertThrows(ImpersonatingPeerException.class, () -> {
+			// Arrange:
+			final MockSerializableEntity entity = new MockSerializableEntity(1, "blah", 44);
+			final NodeIdentity identity1 = new NodeIdentity(new KeyPair());
+			final NodeIdentity identity2 = new NodeIdentity(new KeyPair());
+			final SecureSerializableEntity<?> secureEntity = new SecureSerializableEntity<>(entity, identity1);
 
-		final JsonSerializer serializer = new JsonSerializer();
-		secureEntity.serialize(serializer);
-		serializer.getObject().put("identity", JsonSerializer.serializeToJson(identity2));
-		final SecureSerializableEntity<?> insecureEntity = new SecureSerializableEntity<>(
-				new JsonDeserializer(serializer.getObject(), null), MockSerializableEntity::new);
+			final JsonSerializer serializer = new JsonSerializer();
+			secureEntity.serialize(serializer);
+			serializer.getObject().put("identity", JsonSerializer.serializeToJson(identity2));
+			final SecureSerializableEntity<?> insecureEntity = new SecureSerializableEntity<>(
+					new JsonDeserializer(serializer.getObject(), null), MockSerializableEntity::new);
 
-		// Act:
-		insecureEntity.getEntity();
+			// Act:
+			insecureEntity.getEntity();
+		});
 	}
 }

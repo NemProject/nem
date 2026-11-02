@@ -5,7 +5,7 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.logging.Logger;
 import java.util.stream.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.nem.core.async.SleepFuture;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;

@@ -5,7 +5,7 @@ import java.util.function.Function;
 import net.minidev.json.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.*;
 
 public class SerializableListTest {
@@ -82,16 +82,18 @@ public class SerializableListTest {
 		MatcherAssert.assertThat(list.size(), IsEqual.equalTo(2));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void ctorListCannotContainNullItems() {
-		// Arrange:
-		final List<MockSerializableEntity> rawList = new ArrayList<>();
-		rawList.add(new MockSerializableEntity());
-		rawList.add(null);
-		rawList.add(new MockSerializableEntity());
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final List<MockSerializableEntity> rawList = new ArrayList<>();
+			rawList.add(new MockSerializableEntity());
+			rawList.add(null);
+			rawList.add(new MockSerializableEntity());
 
-		// Act:
-		new SerializableList<>(rawList);
+			// Act:
+			new SerializableList<>(rawList);
+		});
 	}
 
 	// endregion
@@ -118,13 +120,15 @@ public class SerializableListTest {
 		MatcherAssert.assertThat(list.get(2), IsEqual.equalTo(entity3));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotAddNullItemToList() {
-		// Arrange:
-		final SerializableList<MockSerializableEntity> list = new SerializableList<>(0);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final SerializableList<MockSerializableEntity> list = new SerializableList<>(0);
 
-		// Act:
-		list.add(null);
+			// Act:
+			list.add(null);
+		});
 	}
 
 	// endregion

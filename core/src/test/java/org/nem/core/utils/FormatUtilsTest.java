@@ -4,7 +4,7 @@ import java.text.DecimalFormat;
 import java.util.function.Function;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class FormatUtilsTest {
 
@@ -23,10 +23,12 @@ public class FormatUtilsTest {
 		MatcherAssert.assertThat(format.format(8.0), IsEqual.equalTo("8.000"));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void decimalFormatCannotBeSpecifiedWithNegativeDecimalPlaces() {
-		// Assert:
-		FormatUtils.getDecimalFormat(-1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Assert:
+			FormatUtils.getDecimalFormat(-1);
+		});
 	}
 
 	@Test

@@ -2,7 +2,7 @@ package org.nem.core.time;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class UnixTimeTest {
 	private static final long EPOCH_TIME = 1427587585000L;

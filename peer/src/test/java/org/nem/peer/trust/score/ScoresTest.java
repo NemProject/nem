@@ -2,7 +2,7 @@ package org.nem.peer.trust.score;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.math.*;
 import org.nem.core.node.Node;
 import org.nem.core.test.NodeUtils;
@@ -72,26 +72,30 @@ public class ScoresTest {
 		MatcherAssert.assertThat(vector.getAt(2), IsEqual.equalTo(2.0));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void smallerTrustVectorCannotBeSet() {
-		// Arrange:
-		final TestContext context = new TestContext(3);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TestContext context = new TestContext(3);
 
-		final ColumnVector vector = new ColumnVector(2);
+			final ColumnVector vector = new ColumnVector(2);
 
-		// Act:
-		context.scores.setScoreVector(context.nodes[0], context.nodes, vector);
+			// Act:
+			context.scores.setScoreVector(context.nodes[0], context.nodes, vector);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void largerTrustVectorCannotBeSet() {
-		// Arrange:
-		final TestContext context = new TestContext(3);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TestContext context = new TestContext(3);
 
-		final ColumnVector vector = new ColumnVector(4);
+			final ColumnVector vector = new ColumnVector(4);
 
-		// Act:
-		context.scores.setScoreVector(context.nodes[0], context.nodes, vector);
+			// Act:
+			context.scores.setScoreVector(context.nodes[0], context.nodes, vector);
+		});
 	}
 
 	@Test

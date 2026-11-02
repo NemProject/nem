@@ -59,7 +59,6 @@ public class IsEquivalent<T> extends org.hamcrest.BaseMatcher<Collection<T>> {
 	 * @param <T> The element type.
 	 * @return The matcher.
 	 */
-	@org.hamcrest.Factory
 	public static <T> org.hamcrest.Matcher<Collection<T>> equivalentTo(final Collection<T> collection) {
 		return new IsEquivalent<>(collection);
 	}
@@ -72,7 +71,6 @@ public class IsEquivalent<T> extends org.hamcrest.BaseMatcher<Collection<T>> {
 	 * @return The matcher.
 	 */
 	@SafeVarargs
-	@org.hamcrest.Factory
 	@SuppressWarnings("varargs")
 	public static <T> org.hamcrest.Matcher<Collection<T>> equivalentTo(final T... array) {
 		return new IsEquivalent<>(array);

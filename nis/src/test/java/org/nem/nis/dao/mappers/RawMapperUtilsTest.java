@@ -3,7 +3,7 @@ package org.nem.nis.dao.mappers;
 import java.util.function.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.nis.dbmodel.*;
 import org.nem.nis.mappers.IMapper;

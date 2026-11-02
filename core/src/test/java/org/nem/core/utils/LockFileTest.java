@@ -4,7 +4,7 @@ import java.io.*;
 import org.apache.commons.io.FileUtils;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class LockFileTest {
 
@@ -14,7 +14,7 @@ public class LockFileTest {
 
 	// region BeforeClass / AfterClass
 
-	@BeforeClass
+	@BeforeAll
 	public static void createTestFiles() throws IOException {
 		final boolean result = TEST_FILE_DIRECTORY.mkdir() && TEST_EXISTING_FILE.createNewFile();
 
@@ -23,7 +23,7 @@ public class LockFileTest {
 		}
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void removeTestFiles() throws IOException {
 		FileUtils.deleteDirectory(TEST_FILE_DIRECTORY);
 	}

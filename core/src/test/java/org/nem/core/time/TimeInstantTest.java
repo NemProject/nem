@@ -3,7 +3,7 @@ package org.nem.core.time;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
 
@@ -21,10 +21,12 @@ public class TimeInstantTest {
 
 	// region constructor
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedAroundNegativeTime() {
-		// Act:
-		new TimeInstant(-1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new TimeInstant(-1);
+		});
 	}
 
 	@Test

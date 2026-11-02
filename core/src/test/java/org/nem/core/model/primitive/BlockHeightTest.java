@@ -3,7 +3,7 @@ package org.nem.core.model.primitive;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
 
@@ -22,16 +22,20 @@ public class BlockHeightTest {
 
 	// region constructor
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedAroundNegativeHeight() {
-		// Act:
-		new BlockHeight(-1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new BlockHeight(-1);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedAroundZeroHeight() {
-		// Act:
-		new BlockHeight(0);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new BlockHeight(0);
+		});
 	}
 
 	@Test

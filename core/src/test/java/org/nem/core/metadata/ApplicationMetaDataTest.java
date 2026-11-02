@@ -4,7 +4,7 @@ import java.security.cert.X509Certificate;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.test.Utils;
 import org.nem.core.time.*;

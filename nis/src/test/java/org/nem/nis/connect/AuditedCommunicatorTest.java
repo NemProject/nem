@@ -4,7 +4,7 @@ import java.net.*;
 import java.util.concurrent.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsSame;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;

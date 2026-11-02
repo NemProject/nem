@@ -2,7 +2,7 @@ package org.nem.core.model.mosaic;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.Supply;
 
 public class MosaicFeeInformationTest {

@@ -4,7 +4,7 @@ import java.io.*;
 import java.util.*;
 import java.util.stream.Collectors;
 import net.minidev.json.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.messages.PlainMessage;
 import org.nem.core.model.*;
@@ -35,13 +35,13 @@ public class NemesisBlockCreator {
 	private static long cumulativeAmount = 0L;
 	private static int numMultisigAccounts = 0;
 
-	@Before
+	@BeforeEach
 	public void initNetwork() {
 		NetworkInfos.setDefault(NetworkInfos.getMainNetworkInfo());
 		creator = new Account(new KeyPair(NEMESIS_KEY));
 	}
 
-	@After
+	@AfterEach
 	public void resetNetwork() {
 		NetworkInfos.setDefault(null);
 	}

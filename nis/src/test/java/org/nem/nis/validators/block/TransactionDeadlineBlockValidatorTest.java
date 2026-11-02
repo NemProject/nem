@@ -2,7 +2,7 @@ package org.nem.nis.validators.block;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.test.MockTransaction;
 import org.nem.core.time.TimeInstant;

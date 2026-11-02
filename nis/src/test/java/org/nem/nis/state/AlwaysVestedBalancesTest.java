@@ -3,7 +3,7 @@ package org.nem.nis.state;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.*;
 
 public class AlwaysVestedBalancesTest {

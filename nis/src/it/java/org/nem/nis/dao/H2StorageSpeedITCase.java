@@ -6,7 +6,7 @@ import java.sql.*;
 import java.util.List;
 import java.util.logging.*;
 import java.util.stream.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
 import org.nem.core.model.primitive.Amount;

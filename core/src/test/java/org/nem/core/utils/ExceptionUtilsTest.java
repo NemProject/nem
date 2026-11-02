@@ -5,7 +5,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class ExceptionUtilsTest {
 
@@ -20,52 +20,64 @@ public class ExceptionUtilsTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(7));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateAllowsRuntimeExceptionsToPropagate() {
-		// Act:
-		ExceptionUtils.propagate(() -> {
-			throw new IllegalArgumentException();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagate(() -> {
+				throw new IllegalArgumentException();
+			});
 		});
 	}
 
-	@Test(expected = RuntimeException.class)
+	@Test
 	public void propagateWrapsCheckedExceptionsInRuntimeExceptionByDefault() {
-		// Act:
-		ExceptionUtils.propagate(() -> {
-			throw new IOException();
+		Assertions.assertThrows(RuntimeException.class, () -> {
+			// Act:
+			ExceptionUtils.propagate(() -> {
+				throw new IOException();
+			});
 		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateCanWrapCheckedExceptionsInCustomRuntimeException() {
-		// Act:
-		ExceptionUtils.propagate(() -> {
-			throw new IOException();
-		}, IllegalArgumentException::new);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagate(() -> {
+				throw new IOException();
+			}, IllegalArgumentException::new);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateUnwrapsUncheckedExecutionExceptions() {
-		// Act:
-		ExceptionUtils.propagate(() -> {
-			throw new MockExecutionException(new IllegalArgumentException());
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagate(() -> {
+				throw new MockExecutionException(new IllegalArgumentException());
+			});
 		});
 	}
 
-	@Test(expected = RuntimeException.class)
+	@Test
 	public void propagateWrapsCheckedExecutionExceptionsInRuntimeExceptionByDefault() {
-		// Act:
-		ExceptionUtils.propagate(() -> {
-			throw new MockExecutionException(new IOException());
+		Assertions.assertThrows(RuntimeException.class, () -> {
+			// Act:
+			ExceptionUtils.propagate(() -> {
+				throw new MockExecutionException(new IOException());
+			});
 		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateCanWrapCheckedExecutionExceptionsInCustomRuntimeException() {
-		// Act:
-		ExceptionUtils.propagate(() -> {
-			throw new MockExecutionException(new IOException());
-		}, IllegalArgumentException::new);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagate(() -> {
+				throw new MockExecutionException(new IOException());
+			}, IllegalArgumentException::new);
+		});
 	}
 
 	@Test
@@ -113,52 +125,64 @@ public class ExceptionUtilsTest {
 		// Assert: (no exception)
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateVoidAllowsRuntimeExceptionsToPropagate() {
-		// Act:
-		ExceptionUtils.propagateVoid(() -> {
-			throw new IllegalArgumentException();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagateVoid(() -> {
+				throw new IllegalArgumentException();
+			});
 		});
 	}
 
-	@Test(expected = RuntimeException.class)
+	@Test
 	public void propagateVoidWrapsCheckedExceptionsInRuntimeExceptionByDefault() {
-		// Act:
-		ExceptionUtils.propagateVoid(() -> {
-			throw new IOException();
+		Assertions.assertThrows(RuntimeException.class, () -> {
+			// Act:
+			ExceptionUtils.propagateVoid(() -> {
+				throw new IOException();
+			});
 		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateVoidCanWrapCheckedExceptionsInCustomRuntimeException() {
-		// Act:
-		ExceptionUtils.propagateVoid(() -> {
-			throw new IOException();
-		}, IllegalArgumentException::new);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagateVoid(() -> {
+				throw new IOException();
+			}, IllegalArgumentException::new);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateVoidUnwrapsUncheckedExecutionExceptions() {
-		// Act:
-		ExceptionUtils.propagateVoid(() -> {
-			throw new MockExecutionException(new IllegalArgumentException());
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagateVoid(() -> {
+				throw new MockExecutionException(new IllegalArgumentException());
+			});
 		});
 	}
 
-	@Test(expected = RuntimeException.class)
+	@Test
 	public void propagateVoidWrapsCheckedExecutionExceptionsInRuntimeExceptionByDefault() {
-		// Act:
-		ExceptionUtils.propagateVoid(() -> {
-			throw new MockExecutionException(new IOException());
+		Assertions.assertThrows(RuntimeException.class, () -> {
+			// Act:
+			ExceptionUtils.propagateVoid(() -> {
+				throw new MockExecutionException(new IOException());
+			});
 		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void propagateVoidCanWrapCheckedExecutionExceptionsInCustomRuntimeException() {
-		// Act:
-		ExceptionUtils.propagateVoid(() -> {
-			throw new MockExecutionException(new IOException());
-		}, IllegalArgumentException::new);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			ExceptionUtils.propagateVoid(() -> {
+				throw new MockExecutionException(new IOException());
+			}, IllegalArgumentException::new);
+		});
 	}
 
 	@Test

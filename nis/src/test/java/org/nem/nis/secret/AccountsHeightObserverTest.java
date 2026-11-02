@@ -2,7 +2,7 @@ package org.nem.nis.secret;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.*;
 import org.nem.core.model.observers.*;
@@ -161,38 +161,44 @@ public class AccountsHeightObserverTest {
 		MatcherAssert.assertThat(accountCache.size(), IsEqual.equalTo(0));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void accountNotificationUndoFailsIfThereIsNoMatchingAccount() {
-		// Arrange:
-		final TestContext context = new TestContext();
-		final Account account1 = context.createAccountWithHeight(12);
-		final AccountInfo accountInfo = context.accountStateCache.findStateByAddress(account1.getAddress()).getAccountInfo();
-		accountInfo.incrementReferenceCount();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TestContext context = new TestContext();
+			final Account account1 = context.createAccountWithHeight(12);
+			final AccountInfo accountInfo = context.accountStateCache.findStateByAddress(account1.getAddress()).getAccountInfo();
+			accountInfo.incrementReferenceCount();
 
-		// Act:
-		context.observer.notify(new AccountNotification(Utils.generateRandomAccount()), createUndoNotificationContext(12));
+			// Act:
+			context.observer.notify(new AccountNotification(Utils.generateRandomAccount()), createUndoNotificationContext(12));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void accountNotificationUndoFailsIfMatchingAccountHasUnsetHeight() {
-		// Arrange:
-		final TestContext context = new TestContext();
-		final Account account1 = context.createAccountWithHeight(0);
-		final AccountInfo accountInfo = context.accountStateCache.findStateByAddress(account1.getAddress()).getAccountInfo();
-		accountInfo.incrementReferenceCount();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TestContext context = new TestContext();
+			final Account account1 = context.createAccountWithHeight(0);
+			final AccountInfo accountInfo = context.accountStateCache.findStateByAddress(account1.getAddress()).getAccountInfo();
+			accountInfo.incrementReferenceCount();
 
-		// Act:
-		context.observer.notify(new AccountNotification(account1), createUndoNotificationContext(13));
+			// Act:
+			context.observer.notify(new AccountNotification(account1), createUndoNotificationContext(13));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void accountNotificationUndoFailsIfReferenceCounterUnderflows() {
-		// Arrange:
-		final TestContext context = new TestContext();
-		final Account account1 = context.createAccountWithHeight(12);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TestContext context = new TestContext();
+			final Account account1 = context.createAccountWithHeight(12);
 
-		// Act:
-		context.observer.notify(new AccountNotification(account1), createUndoNotificationContext(12));
+			// Act:
+			context.observer.notify(new AccountNotification(account1), createUndoNotificationContext(12));
+		});
 	}
 
 	// endregion

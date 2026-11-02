@@ -3,7 +3,7 @@ package org.nem.specific.deploy;
 import java.util.List;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.node.Node;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageConverter;

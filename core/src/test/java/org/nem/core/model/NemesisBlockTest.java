@@ -8,28 +8,25 @@ import net.minidev.json.*;
 import org.apache.commons.io.IOUtils;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.primitive.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 import org.nem.core.time.TimeInstant;
 
-@RunWith(Enclosed.class)
 public class NemesisBlockTest {
 	private static final NemesisBlockInfo NEMESIS_BLOCK_INFO = NetworkInfos.getDefault().getNemesisBlockInfo();
 	private static final int NUM_NEMESIS_TRANSACTIONS = 20;
 	private static final Amount EXPECTED_MULTISIG_AGGREGATE_FEE = Amount.ZERO; // no cosigners in the new testnet
 	private static final int EXPECTED_VERSION = 0x98000001;
 
-	@BeforeClass
+	@BeforeAll
 	public static void initNetwork() {
 		NetworkInfos.setDefault(NetworkInfos.getTestNetworkInfo());
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void resetNetwork() {
 		NetworkInfos.setDefault(null);
 	}
@@ -174,7 +171,8 @@ public class NemesisBlockTest {
 
 	// region basic
 
-	public static class ResourceNemesisBlockTest extends AbstractNemesisBlockTest {
+	@Nested
+	public class ResourceNemesisBlockTest extends AbstractNemesisBlockTest {
 
 		@Override
 		protected Block loadNemesisBlock(final MockAccountLookup accountLookup) {
@@ -182,16 +180,19 @@ public class NemesisBlockTest {
 		}
 	}
 
-	public static class JsonNemesisBlockTest extends AbstractNemesisBlockTest {
+	@Nested
+	public class JsonNemesisBlockTest extends AbstractNemesisBlockTest {
 
-		@Test(expected = IllegalArgumentException.class)
+		@Test
 		public void nemesisBlockCannotBeLoadedWithIncorrectType() {
-			// Arrange:
-			final JSONObject nemesisBlockJson = loadNemesisBlockJsonObject();
-			nemesisBlockJson.put("type", 1);
+			Assertions.assertThrows(IllegalArgumentException.class, () -> {
+				// Arrange:
+				final JSONObject nemesisBlockJson = loadNemesisBlockJsonObject();
+				nemesisBlockJson.put("type", 1);
 
-			// Act:
-			NemesisBlock.fromJsonObject(NEMESIS_BLOCK_INFO, nemesisBlockJson, new DeserializationContext(new MockAccountLookup()));
+				// Act:
+				NemesisBlock.fromJsonObject(NEMESIS_BLOCK_INFO, nemesisBlockJson, new DeserializationContext(new MockAccountLookup()));
+			});
 		}
 
 		@Override
@@ -204,13 +205,14 @@ public class NemesisBlockTest {
 			try (final InputStream fin = NemesisBlock.class.getClassLoader().getResourceAsStream("nemesis-testnet.json")) {
 				return (JSONObject) JSONValue.parseStrict(new InputStreamReader(fin));
 			} catch (IOException | net.minidev.json.parser.ParseException e) {
-				Assert.fail("unexpected exception was thrown when parsing nemesis block resource");
+				Assertions.fail("unexpected exception was thrown when parsing nemesis block resource");
 				throw new RuntimeException(e);
 			}
 		}
 	}
 
-	public static class BinaryNemesisBlockTest extends AbstractNemesisBlockTest {
+	@Nested
+	public class BinaryNemesisBlockTest extends AbstractNemesisBlockTest {
 
 		@Test
 		public void nemesisBlockCannotBeLoadedFromBlobWithIncorrectType() {

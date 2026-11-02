@@ -2,7 +2,7 @@ package org.nem.core.crypto;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
 public class KeyPairTest {
@@ -61,15 +61,17 @@ public class KeyPairTest {
 		MatcherAssert.assertThat(kp2.getPublicKey(), IsNot.not(IsEqual.equalTo(kp1.getPublicKey())));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void ctorFailsIfPublicKeyIsNotCompressed() {
-		// Arrange:
-		final KeyPairContext context = new KeyPairContext();
-		final PublicKey publicKey = Mockito.mock(PublicKey.class);
-		Mockito.when(context.analyzer.isKeyCompressed(publicKey)).thenReturn(false);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final KeyPairContext context = new KeyPairContext();
+			final PublicKey publicKey = Mockito.mock(PublicKey.class);
+			Mockito.when(context.analyzer.isKeyCompressed(publicKey)).thenReturn(false);
 
-		// Act:
-		new KeyPair(publicKey, context.engine);
+			// Act:
+			new KeyPair(publicKey, context.engine);
+		});
 	}
 
 	// region delegation

@@ -2,16 +2,18 @@ package org.nem.core.model.primitive;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class ReferenceCountTest {
 
 	// region constructor
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedAroundNegativeReferenceCount() {
-		// Act:
-		new ReferenceCount(-1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new ReferenceCount(-1);
+		});
 	}
 
 	@Test
@@ -60,13 +62,15 @@ public class ReferenceCountTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(new ReferenceCount(16)));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void referenceCountCannotBeDecrementedIfZero() {
-		// Arrange:
-		final ReferenceCount refCount = new ReferenceCount(0);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final ReferenceCount refCount = new ReferenceCount(0);
 
-		// Act:
-		refCount.decrement();
+			// Act:
+			refCount.decrement();
+		});
 	}
 
 	// endregion

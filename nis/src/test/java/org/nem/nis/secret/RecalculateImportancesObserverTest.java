@@ -1,7 +1,7 @@
 package org.nem.nis.secret;
 
 import java.util.ArrayList;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.model.observers.*;
 import org.nem.core.model.primitive.*;

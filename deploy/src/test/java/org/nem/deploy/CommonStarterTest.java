@@ -6,7 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import org.eclipse.jetty.server.Server;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
 public class CommonStarterTest {
@@ -175,7 +175,7 @@ public class CommonStarterTest {
 		final Server server = Mockito.mock(Server.class);
 
 		// Act:
-		final IllegalStateException ex = Assert.assertThrows(IllegalStateException.class, () -> starter.start(server));
+		final IllegalStateException ex = Assertions.assertThrows(IllegalStateException.class, () -> starter.start(server));
 
 		// Assert:
 		MatcherAssert.assertThat(ex.getMessage(), IsEqual.equalTo("shutdown has begun"));

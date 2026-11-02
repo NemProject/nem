@@ -2,7 +2,7 @@ package org.nem.core.messages;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.MessageTypes;
 import org.nem.core.serialization.Deserializer;
 import org.nem.core.test.Utils;

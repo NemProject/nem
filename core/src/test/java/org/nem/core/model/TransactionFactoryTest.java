@@ -4,17 +4,16 @@ import java.util.Collection;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 
-@RunWith(Enclosed.class)
 public class TransactionFactoryTest {
 
-	public static class General {
+	@Nested
+	public class General {
 
 		// region size / isSupported
 
@@ -52,15 +51,17 @@ public class TransactionFactoryTest {
 
 		// region Unknown Transaction Type
 
-		@Test(expected = IllegalArgumentException.class)
+		@Test
 		public void cannotDeserializeUnknownTransaction() {
-			// Arrange:
-			final JSONObject object = new JSONObject();
-			object.put("type", 7);
-			final JsonDeserializer deserializer = new JsonDeserializer(object, null);
+			Assertions.assertThrows(IllegalArgumentException.class, () -> {
+				// Arrange:
+				final JSONObject object = new JSONObject();
+				object.put("type", 7);
+				final JsonDeserializer deserializer = new JsonDeserializer(object, null);
 
-			// Act:
-			TransactionFactory.VERIFIABLE.deserialize(deserializer);
+				// Act:
+				TransactionFactory.VERIFIABLE.deserialize(deserializer);
+			});
 		}
 
 		// endregion
@@ -68,15 +69,16 @@ public class TransactionFactoryTest {
 
 	// region PerTransaction
 
-	@RunWith(Parameterized.class)
-	public static class PerTransaction {
+	@ParameterizedClass
+	@MethodSource("data")
+	@Nested
+	public class PerTransaction {
 		private final TestTransactionRegistry.Entry<?> entry;
 
 		public PerTransaction(final int type) {
 			this.entry = TestTransactionRegistry.findByType(type);
 		}
 
-		@Parameterized.Parameters
 		public static Collection<Object[]> data() {
 			return ParameterizedUtils.wrap(TransactionTypes.getActiveTypes());
 		}

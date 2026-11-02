@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.KeyPair;
 import org.nem.core.test.*;
 
@@ -419,13 +419,15 @@ public class NodeCollectionTest {
 
 	// region update edge cases / transitions
 
-	@Test(expected = NullPointerException.class)
+	@Test
 	public void updateCannotAddNullNode() {
-		// Arrange:
-		final NodeCollection nodes = new NodeCollection();
+		Assertions.assertThrows(NullPointerException.class, () -> {
+			// Arrange:
+			final NodeCollection nodes = new NodeCollection();
 
-		// Act:
-		nodes.update(null, NodeStatus.ACTIVE);
+			// Act:
+			nodes.update(null, NodeStatus.ACTIVE);
+		});
 	}
 
 	@Test

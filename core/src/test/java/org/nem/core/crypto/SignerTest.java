@@ -1,7 +1,7 @@
 package org.nem.core.crypto;
 
 import java.math.BigInteger;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.test.Utils;
 

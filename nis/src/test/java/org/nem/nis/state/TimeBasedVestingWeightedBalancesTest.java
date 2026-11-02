@@ -2,7 +2,7 @@ package org.nem.nis.state;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.ExceptionAssert;
 
@@ -95,13 +95,15 @@ public class TimeBasedVestingWeightedBalancesTest {
 
 	// region addSend
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotSendFromEmptyBalances() {
-		// Arrange:
-		final WeightedBalances weightedBalances = new TimeBasedVestingWeightedBalances();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final WeightedBalances weightedBalances = new TimeBasedVestingWeightedBalances();
 
-		// Act:
-		weightedBalances.addSend(BlockHeight.ONE, Amount.fromNem(123));
+			// Act:
+			weightedBalances.addSend(BlockHeight.ONE, Amount.fromNem(123));
+		});
 	}
 
 	@Test

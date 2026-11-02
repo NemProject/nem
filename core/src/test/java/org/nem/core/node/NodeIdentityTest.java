@@ -4,7 +4,7 @@ import java.util.*;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
@@ -126,14 +126,16 @@ public class NodeIdentityTest {
 		MatcherAssert.assertThat(signature2, IsNot.not(IsEqual.equalTo(signature1)));
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void identityCannotSignSaltWithoutPrivateKey() {
-		// Arrange:
-		final NodeIdentity identity = new NodeIdentity(new KeyPair(Utils.generateRandomPublicKey()));
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Arrange:
+			final NodeIdentity identity = new NodeIdentity(new KeyPair(Utils.generateRandomPublicKey()));
 
-		// Act:
-		final byte[] salt = Utils.generateRandomBytes();
-		identity.sign(salt);
+			// Act:
+			final byte[] salt = Utils.generateRandomBytes();
+			identity.sign(salt);
+		});
 	}
 
 	// endregion

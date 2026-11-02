@@ -4,7 +4,7 @@ import java.lang.reflect.Field;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.TimeSyncUtils;
@@ -22,26 +22,32 @@ public class DefaultTimeSynchronizationStrategyTest {
 		new DefaultTimeSynchronizationStrategy(this.createAggregateFilter(), this.createPoxFacade(), this.createAccountStateCache());
 	}
 
-	@Test(expected = TimeSynchronizationException.class)
+	@Test
 	public void defaultTimeSynchronizationStrategyCtorThrowsIfFilterIsNull() {
-		// Act:
-		new DefaultTimeSynchronizationStrategy(null, this.createPoxFacade(), this.createAccountStateCache());
+		Assertions.assertThrows(TimeSynchronizationException.class, () -> {
+			// Act:
+			new DefaultTimeSynchronizationStrategy(null, this.createPoxFacade(), this.createAccountStateCache());
+		});
 	}
 
-	@Test(expected = TimeSynchronizationException.class)
+	@Test
 	public void defaultTimeSynchronizationStrategyCtorThrowsIfPoxFacadeIsNull() {
-		// Act:
-		new DefaultTimeSynchronizationStrategy(this.createAggregateFilter(), null, this.createAccountStateCache());
+		Assertions.assertThrows(TimeSynchronizationException.class, () -> {
+			// Act:
+			new DefaultTimeSynchronizationStrategy(this.createAggregateFilter(), null, this.createAccountStateCache());
+		});
 	}
 
-	@Test(expected = TimeSynchronizationException.class)
+	@Test
 	public void calculateTimeOffsetThrowsIfNoSamplesAreAvailable() {
-		// Arrange:
-		final DefaultTimeSynchronizationStrategy strategy = new DefaultTimeSynchronizationStrategy(this.createAggregateFilter(),
-				this.createPoxFacade(), this.createAccountStateCache());
+		Assertions.assertThrows(TimeSynchronizationException.class, () -> {
+			// Arrange:
+			final DefaultTimeSynchronizationStrategy strategy = new DefaultTimeSynchronizationStrategy(this.createAggregateFilter(),
+					this.createPoxFacade(), this.createAccountStateCache());
 
-		// Act:
-		strategy.calculateTimeOffset(new ArrayList<>(), new NodeAge(0));
+			// Act:
+			strategy.calculateTimeOffset(new ArrayList<>(), new NodeAge(0));
+		});
 	}
 
 	@Test
@@ -167,16 +173,16 @@ public class DefaultTimeSynchronizationStrategyTest {
 		final double epsilon = 1e-10;
 		// Assuming decay strength 0.3 for the following tests:
 		// coupling = exp(-0.3) = 0.74081822068171786606687377931782
-		Assert.assertEquals(0.74081822068171,
+		Assertions.assertEquals(0.74081822068171,
 				strategy.getCoupling(new NodeAge(TimeSynchronizationConstants.START_COUPLING_DECAY_AFTER_ROUND + 1)), epsilon);
 		// coupling = exp(-0.9) = 0.40656965974059911188345423964563
-		Assert.assertEquals(0.40656965974059,
+		Assertions.assertEquals(0.40656965974059,
 				strategy.getCoupling(new NodeAge(TimeSynchronizationConstants.START_COUPLING_DECAY_AFTER_ROUND + 3)), epsilon);
 		// coupling = exp(-1.5) = 0.22313016014842982893328047076401
-		Assert.assertEquals(0.22313016014842,
+		Assertions.assertEquals(0.22313016014842,
 				strategy.getCoupling(new NodeAge(TimeSynchronizationConstants.START_COUPLING_DECAY_AFTER_ROUND + 5)), epsilon);
 		// coupling = exp(-2.1) = 0.12245642825298191021864737607263
-		Assert.assertEquals(0.12245642825298,
+		Assertions.assertEquals(0.12245642825298,
 				strategy.getCoupling(new NodeAge(TimeSynchronizationConstants.START_COUPLING_DECAY_AFTER_ROUND + 7)), epsilon);
 		// exp(-2.4) = 0.09071795328941250337517222007969 < COUPLING_MINIMUM
 		MatcherAssert.assertThat(strategy.getCoupling(new NodeAge(TimeSynchronizationConstants.START_COUPLING_DECAY_AFTER_ROUND + 8)),

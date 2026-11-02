@@ -5,9 +5,7 @@ import java.util.stream.*;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.messages.*;
 import org.nem.core.model.mosaic.*;
@@ -17,7 +15,6 @@ import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 import org.nem.core.time.TimeInstant;
 
-@RunWith(Enclosed.class)
 public class TransferTransactionTest {
 	private static final Account MOSAIC_RECIPIENT8 = Utils.generateRandomAccount();
 	private static final Account MOSAIC_RECIPIENT9 = Utils.generateRandomAccount();
@@ -25,7 +22,8 @@ public class TransferTransactionTest {
 
 	// region cross versions
 
-	public static class Main {
+	@Nested
+	public class Main {
 		@Test
 		public void ctorCreatesTransferTransactionVersionTwoByDefault() {
 			// Arrange:
@@ -136,16 +134,18 @@ public class TransferTransactionTest {
 
 		// region constructor
 
-		@Test(expected = IllegalArgumentException.class)
+		@Test
 		public void recipientIsRequired() {
-			// Arrange:
-			final Account signer = Utils.generateRandomAccount();
-			final Message message = new PlainMessage(new byte[]{
-					12, 50, 21
-			});
+			Assertions.assertThrows(IllegalArgumentException.class, () -> {
+				// Arrange:
+				final Account signer = Utils.generateRandomAccount();
+				final Message message = new PlainMessage(new byte[]{
+						12, 50, 21
+				});
 
-			// Act:
-			this.createTransferTransaction(signer, null, 123, message);
+				// Act:
+				this.createTransferTransaction(signer, null, 123, message);
+			});
 		}
 
 		@Test
@@ -498,16 +498,17 @@ public class TransferTransactionTest {
 		}
 	}
 
-	public static class AbstractTransferTransactionV1Test extends AbstractTransferTransactionTest {
+	@Nested
+	public class AbstractTransferTransactionV1Test extends AbstractTransferTransactionTest {
 
-		@BeforeClass
+		@BeforeAll
 		public static void setupGlobals() {
 			// this is required for the mosaic deserialization tests because they serialize a v2 transaction (with mosaics)
 			// and attempt to deserialize it as a v1 transaction (without mosaics)
 			setupGlobalsBase();
 		}
 
-		@AfterClass
+		@AfterAll
 		public static void resetGlobals() {
 			resetGlobalsBase();
 		}
@@ -587,14 +588,15 @@ public class TransferTransactionTest {
 		// endregion
 	}
 
-	public static class AbstractTransferTransactionV2Test extends AbstractTransferTransactionTest {
+	@Nested
+	public class AbstractTransferTransactionV2Test extends AbstractTransferTransactionTest {
 
-		@BeforeClass
+		@BeforeAll
 		public static void setupGlobals() {
 			setupGlobalsBase();
 		}
 
-		@AfterClass
+		@AfterAll
 		public static void resetGlobals() {
 			resetGlobalsBase();
 		}

@@ -2,12 +2,12 @@ package org.nem.nis.state;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
 public class NemStateGlobalsTest {
 
-	@After
+	@AfterEach
 	public void resetGlobals() {
 		NemStateGlobals.setWeightedBalancesSupplier(null);
 	}

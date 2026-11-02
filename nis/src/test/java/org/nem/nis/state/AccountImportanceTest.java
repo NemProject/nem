@@ -3,7 +3,7 @@ package org.nem.nis.state;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.test.*;
 import org.nem.nis.test.*;
@@ -167,14 +167,16 @@ public class AccountImportanceTest {
 		MatcherAssert.assertThat(ai.getImportance(new BlockHeight(7)), IsEqual.equalTo(0.0));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotGetImportanceWhenItIsNotSetAtHeight() {
-		// Arrange:
-		final AccountImportance ai = new AccountImportance();
-		ai.setImportance(new BlockHeight(5), 17);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final AccountImportance ai = new AccountImportance();
+			ai.setImportance(new BlockHeight(5), 17);
 
-		// Act:
-		ai.getImportance(new BlockHeight(7));
+			// Act:
+			ai.getImportance(new BlockHeight(7));
+		});
 	}
 
 	@Test

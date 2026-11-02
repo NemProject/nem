@@ -3,7 +3,7 @@ package org.nem.nis.mappers;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.messages.*;
 import org.nem.core.model.*;
@@ -17,12 +17,12 @@ public class TransferModelToDbModelMappingTest
 		extends
 			AbstractTransferModelToDbModelMappingTest<TransferTransaction, DbTransferTransaction> {
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		Utils.setupGlobals();
 	}
 
-	@After
+	@AfterEach
 	public void destroy() {
 		Utils.resetGlobals();
 	}

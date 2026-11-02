@@ -3,7 +3,7 @@ package org.nem.core.model;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
 
@@ -22,10 +22,12 @@ public class AccountStatusTest {
 		MatcherAssert.assertThat(statusLocked, IsEqual.equalTo(AccountStatus.LOCKED));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void accountStatusCannotBeCreatedFromIncorrectStatusString() {
-		// Arrange:
-		AccountStatus.fromString("TEST");
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			AccountStatus.fromString("TEST");
+		});
 	}
 
 	// endregion

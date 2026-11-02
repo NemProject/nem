@@ -5,9 +5,7 @@ import java.util.function.Consumer;
 import net.minidev.json.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.model.observers.*;
 import org.nem.core.model.primitive.Amount;
@@ -15,7 +13,6 @@ import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 import org.nem.core.time.TimeInstant;
 
-@RunWith(Enclosed.class)
 public class MultisigAggregateModificationTransactionTest {
 	private static final TimeInstant TIME = new TimeInstant(123);
 	private static final Amount EXPECTED_NO_COSIG_MOD_AND_MIN_COSIG_MOD_FEE = Amount.fromNem(2 * (5 + 3));
@@ -27,7 +24,8 @@ public class MultisigAggregateModificationTransactionTest {
 
 	// region main
 
-	public static class Main {
+	@Nested
+	public class Main {
 		// region ctor
 
 		@Test
@@ -547,14 +545,16 @@ public class MultisigAggregateModificationTransactionTest {
 		// endregion
 	}
 
-	public static class MultisigAggregateModificationTransactionV1AddTest extends AbstractMultisigAggregateModificationTransactionV1Test {
+	@Nested
+	public class MultisigAggregateModificationTransactionV1AddTest extends AbstractMultisigAggregateModificationTransactionV1Test {
 		@Override
 		protected MultisigModificationType getModification() {
 			return MultisigModificationType.AddCosignatory;
 		}
 	}
 
-	public static class MultisigAggregateModificationTransactionV1DelTest extends AbstractMultisigAggregateModificationTransactionV1Test {
+	@Nested
+	public class MultisigAggregateModificationTransactionV1DelTest extends AbstractMultisigAggregateModificationTransactionV1Test {
 		@Override
 		protected MultisigModificationType getModification() {
 			return MultisigModificationType.DelCosignatory;
@@ -878,14 +878,16 @@ public class MultisigAggregateModificationTransactionTest {
 		// endregion
 	}
 
-	public static class MultisigAggregateModificationTransactionV2AddTest extends AbstractMultisigAggregateModificationTransactionV2Test {
+	@Nested
+	public class MultisigAggregateModificationTransactionV2AddTest extends AbstractMultisigAggregateModificationTransactionV2Test {
 		@Override
 		protected MultisigModificationType getModification() {
 			return MultisigModificationType.AddCosignatory;
 		}
 	}
 
-	public static class MultisigAggregateModificationTransactionV2DelTest extends AbstractMultisigAggregateModificationTransactionV2Test {
+	@Nested
+	public class MultisigAggregateModificationTransactionV2DelTest extends AbstractMultisigAggregateModificationTransactionV2Test {
 		@Override
 		protected MultisigModificationType getModification() {
 			return MultisigModificationType.DelCosignatory;

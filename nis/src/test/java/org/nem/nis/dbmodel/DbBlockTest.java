@@ -5,41 +5,27 @@ import java.util.function.*;
 import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.nem.core.model.*;
 import org.nem.core.test.ParameterizedUtils;
 import org.nem.nis.mappers.TransactionRegistry;
 import org.nem.nis.test.DbTestUtils;
 
-@RunWith(Enclosed.class)
 @SuppressWarnings("rawtypes")
 public class DbBlockTest {
 
-	// the Enclosed.class runner seems to require at least two inner classes (at least within IntelliJ),
-	// so add an (empty) placeholder class for now
-
-	public static class General {
-
-		@Test
-		@SuppressWarnings({
-				"unused", "EmptyMethod"
-		})
-		public void placeholder() {
-		}
-	}
-
-	@RunWith(Parameterized.class)
-	public static class PerTransaction {
+	@ParameterizedClass
+	@MethodSource("data")
+	@Nested
+	public class PerTransaction {
 		private final TransactionRegistry.Entry<? extends AbstractTransfer, ? extends Transaction> entry;
 
 		public PerTransaction(final int type) {
 			this.entry = TransactionRegistry.findByType(type);
 		}
 
-		@Parameterized.Parameters
 		public static Collection<Object[]> data() {
 			return ParameterizedUtils.wrap(TransactionTypes.getBlockEmbeddableTypes());
 		}

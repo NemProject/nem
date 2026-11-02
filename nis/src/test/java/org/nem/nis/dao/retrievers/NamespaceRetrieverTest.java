@@ -6,8 +6,8 @@ import java.util.stream.Collectors;
 import org.hamcrest.*;
 import org.hamcrest.core.*;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nem.core.crypto.*;
 import org.nem.core.model.Address;
 import org.nem.core.model.namespace.NamespaceId;
@@ -17,11 +17,10 @@ import org.nem.nis.dbmodel.DbNamespace;
 import org.nem.nis.test.DbTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@ExtendWith(SpringExtension.class)
 public class NamespaceRetrieverTest {
 
 	@Autowired
@@ -32,7 +31,7 @@ public class NamespaceRetrieverTest {
 
 	private Session session;
 
-	@Before
+	@BeforeEach
 	public void createDb() {
 		this.session = this.sessionFactory.openSession();
 		DbTestUtils.runInTransaction(this.session, () -> {
@@ -41,7 +40,7 @@ public class NamespaceRetrieverTest {
 		});
 	}
 
-	@After
+	@AfterEach
 	public void destroyDb() {
 		DbTestUtils.dbCleanup(this.session);
 		this.session.close();
@@ -404,6 +403,6 @@ public class NamespaceRetrieverTest {
 
 		// Assert: filtering on ownerId (not on the id of the joined accounts row) lets H2 use the ownerId index
 		MatcherAssert.assertThat(statements.size(), IsEqual.equalTo(2));
-		statements.forEach(sql -> MatcherAssert.assertThat(sql, sql.matches("(?s).* where \\w+\\.ownerId=\\? .*"), IsEqual.equalTo(true)));
+		statements.forEach(sql -> MatcherAssert.assertThat(sql, Matchers.matchesPattern("(?s).* where \\w+\\.ownerId=\\? .*")));
 	}
 }

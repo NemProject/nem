@@ -2,7 +2,7 @@ package org.nem.core.model;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class NemStatusTest {
 
@@ -19,8 +19,10 @@ public class NemStatusTest {
 		MatcherAssert.assertThat(NemStatus.fromValue(7), IsEqual.equalTo(NemStatus.NO_REMOTE_NIS_AVAILABLE));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void fromValueThrowsExceptionIfSuppliedValueIsUnknown() {
-		NemStatus.fromValue(10);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			NemStatus.fromValue(10);
+		});
 	}
 }

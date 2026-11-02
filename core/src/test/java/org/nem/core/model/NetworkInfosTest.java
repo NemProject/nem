@@ -3,14 +3,11 @@ package org.nem.core.model;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.model.primitive.Amount;
 import org.nem.core.test.ExceptionAssert;
 
-@RunWith(Enclosed.class)
 @SuppressWarnings("serial")
 public class NetworkInfosTest {
 	private static final Map<String, Address> DESC_TO_ADDRESS_MAP = new HashMap<String, Address>() {
@@ -42,9 +39,10 @@ public class NetworkInfosTest {
 
 	// region default network
 
-	public static class DefaultNetworkInfoTest {
+	@Nested
+	public class DefaultNetworkInfoTest {
 
-		@After
+		@AfterEach
 		public void resetDefaultNetwork() {
 			NetworkInfos.setDefault(null);
 		}
@@ -90,7 +88,8 @@ public class NetworkInfosTest {
 
 	// region unknown network
 
-	public static class UnknownNetworkInfoTest {
+	@Nested
+	public class UnknownNetworkInfoTest {
 		private final String unknownIdentifier = "UNKNOWN_NETWORK";
 
 		@Test
@@ -221,7 +220,8 @@ public class NetworkInfosTest {
 		protected abstract void assertNetworkInfo(final NetworkInfo networkInfo);
 	}
 
-	public static class MainNetworkInfoTest extends AbstractNetworkInfoTest {
+	@Nested
+	public class MainNetworkInfoTest extends AbstractNetworkInfoTest {
 
 		public MainNetworkInfoTest() {
 			super("MAIN_NETWORK", NetworkInfos.getMainNetworkInfo());
@@ -241,7 +241,8 @@ public class NetworkInfosTest {
 		}
 	}
 
-	public static class TestNetworkInfoTest extends AbstractNetworkInfoTest {
+	@Nested
+	public class TestNetworkInfoTest extends AbstractNetworkInfoTest {
 
 		public TestNetworkInfoTest() {
 			super("TEST_NETWORK", NetworkInfos.getTestNetworkInfo());
@@ -260,7 +261,8 @@ public class NetworkInfosTest {
 		}
 	}
 
-	public static class MijinNetworkInfoTest extends AbstractNetworkInfoTest {
+	@Nested
+	public class MijinNetworkInfoTest extends AbstractNetworkInfoTest {
 
 		public MijinNetworkInfoTest() {
 			super("MIJIN_NETWORK", NetworkInfos.getMijinNetworkInfo());

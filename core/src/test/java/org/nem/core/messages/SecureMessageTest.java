@@ -2,7 +2,7 @@ package org.nem.core.messages;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
 import org.nem.core.serialization.*;
@@ -66,18 +66,20 @@ public class SecureMessageTest {
 		MatcherAssert.assertThat(message.getEncodedPayload(), IsEqual.equalTo(encodedBytes));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void secureMessageCannotBeCreatedAroundDecodedPayloadWithoutSenderPrivateKey() {
-		// Arrange:
-		final Account sender = Utils.generateRandomAccount();
-		final Account recipient = Utils.generateRandomAccount();
-		final byte[] input = new byte[]{
-				12, 46, 7, 43, 22, 15
-		};
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Account sender = Utils.generateRandomAccount();
+			final Account recipient = Utils.generateRandomAccount();
+			final byte[] input = new byte[]{
+					12, 46, 7, 43, 22, 15
+			};
 
-		// Act:
-		final Account senderPublicKeyOnly = Utils.createPublicOnlyKeyAccount(sender);
-		SecureMessage.fromDecodedPayload(senderPublicKeyOnly, recipient, input);
+			// Act:
+			final Account senderPublicKeyOnly = Utils.createPublicOnlyKeyAccount(sender);
+			SecureMessage.fromDecodedPayload(senderPublicKeyOnly, recipient, input);
+		});
 	}
 
 	@Test

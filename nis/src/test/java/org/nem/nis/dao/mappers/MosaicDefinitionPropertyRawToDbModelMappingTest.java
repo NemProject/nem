@@ -2,7 +2,7 @@ package org.nem.nis.dao.mappers;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.nis.dbmodel.DbMosaicProperty;
 
 public class MosaicDefinitionPropertyRawToDbModelMappingTest {

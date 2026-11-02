@@ -8,7 +8,7 @@ import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.deploy.*;
 import org.springframework.context.annotation.*;
@@ -21,7 +21,7 @@ public class NemWebsockServerBootstrapperTest {
 	private Server server;
 	private int port;
 
-	@Before
+	@BeforeEach
 	public void startServer() throws Exception {
 		final CommonConfiguration configuration = Mockito.mock(CommonConfiguration.class);
 		Mockito.when(configuration.getMaxThreads()).thenReturn(50);
@@ -37,7 +37,7 @@ public class NemWebsockServerBootstrapperTest {
 		this.port = ((ServerConnector) this.server.getConnectors()[0]).getLocalPort();
 	}
 
-	@After
+	@AfterEach
 	public void stopServer() throws Exception {
 		this.server.stop();
 	}

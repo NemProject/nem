@@ -5,7 +5,7 @@ import org.apache.http.*;
 import org.apache.http.client.methods.HttpRequestBase;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
@@ -60,13 +60,15 @@ public class HttpErrorResponseDeserializerUnionStrategyTest {
 		MatcherAssert.assertThat(union.hasBody(), IsEqual.equalTo(false));
 	}
 
-	@Test(expected = FatalPeerException.class)
+	@Test
 	public void coerceThrowsFatalPeerExceptionOnIoError() throws IOException {
-		// Arrange:
-		final HttpErrorResponseDeserializerUnionStrategy strategy = new HttpErrorResponseDeserializerUnionStrategy(null);
+		Assertions.assertThrows(FatalPeerException.class, () -> {
+			// Arrange:
+			final HttpErrorResponseDeserializerUnionStrategy strategy = new HttpErrorResponseDeserializerUnionStrategy(null);
 
-		// Act:
-		ConnectUtils.coerceStreamWithIoError(strategy);
+			// Act:
+			ConnectUtils.coerceStreamWithIoError(strategy);
+		});
 	}
 
 	private static ErrorResponseDeserializerUnion coerceUnion(final int statusCode, final byte[] serializedBytes,

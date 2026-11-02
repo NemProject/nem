@@ -2,7 +2,7 @@ package org.nem.nis.state;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.*;
 
 public class WeightedBalanceTest {
@@ -242,14 +242,16 @@ public class WeightedBalanceTest {
 		MatcherAssert.assertThat(result.getAmount(), IsEqual.equalTo(Amount.fromMicroNem(3_000_000)));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotSendIfAmountIsLargerThanBalance() {
-		// Arrange:
-		WeightedBalance original = WeightedBalance.createVested(BlockHeight.ONE, Amount.fromNem(1_000_000));
-		original = advanceDays(original, 7);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			WeightedBalance original = WeightedBalance.createVested(BlockHeight.ONE, Amount.fromNem(1_000_000));
+			original = advanceDays(original, 7);
 
-		// Act:
-		original.createSend(BlockHeight.ONE, Amount.fromNem(1_000_001));
+			// Act:
+			original.createSend(BlockHeight.ONE, Amount.fromNem(1_000_001));
+		});
 	}
 
 	@Test
@@ -267,9 +269,9 @@ public class WeightedBalanceTest {
 		final double ratio2 = calculateRatio(result);
 
 		// Assert:
-		Assert.assertTrue((ratio1 - ratio2) <= 0.0001);
-		Assert.assertTrue(vested1.getNumMicroNem() - Math.ceil(ratio1 * 2_000) <= vested2.getNumMicroNem());
-		Assert.assertTrue(vested1.getNumMicroNem() - Math.floor(ratio1 * 2_000) >= vested2.getNumMicroNem());
+		Assertions.assertTrue((ratio1 - ratio2) <= 0.0001);
+		Assertions.assertTrue(vested1.getNumMicroNem() - Math.ceil(ratio1 * 2_000) <= vested2.getNumMicroNem());
+		Assertions.assertTrue(vested1.getNumMicroNem() - Math.floor(ratio1 * 2_000) >= vested2.getNumMicroNem());
 	}
 
 	private static double calculateRatio(final WeightedBalance balance) {

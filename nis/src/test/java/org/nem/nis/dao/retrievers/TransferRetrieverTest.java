@@ -3,7 +3,7 @@ package org.nem.nis.dao.retrievers;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.TransferTransaction;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.test.IsEquivalent;

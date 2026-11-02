@@ -3,9 +3,7 @@ package org.nem.nis.controller;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.crypto.*;
 import org.nem.core.messages.*;
@@ -23,15 +21,14 @@ import org.nem.nis.dao.ReadOnlyTransferDao;
 import org.nem.nis.service.AccountIoAdapter;
 import org.nem.specific.deploy.NisConfiguration;
 
-@RunWith(Enclosed.class)
 public class AccountTransfersControllerTest {
 
-	@BeforeClass
+	@BeforeAll
 	public static void setup() {
 		Utils.setupGlobals();
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void reset() {
 		Utils.resetGlobals();
 	}
@@ -282,7 +279,8 @@ public class AccountTransfersControllerTest {
 
 	// region concrete classes
 
-	public static class IncomingTransfersTest extends SingleDirectionTransfersTest {
+	@Nested
+	public class IncomingTransfersTest extends SingleDirectionTransfersTest {
 
 		@Override
 		protected ReadOnlyTransferDao.TransferType getTransferType() {
@@ -307,7 +305,8 @@ public class AccountTransfersControllerTest {
 		}
 	}
 
-	public static class OutgoingTransfersTest extends SingleDirectionTransfersTest {
+	@Nested
+	public class OutgoingTransfersTest extends SingleDirectionTransfersTest {
 
 		@Override
 		protected ReadOnlyTransferDao.TransferType getTransferType() {
@@ -332,7 +331,8 @@ public class AccountTransfersControllerTest {
 		}
 	}
 
-	public static class AllTransfersTest extends SingleDirectionTransfersTest {
+	@Nested
+	public class AllTransfersTest extends SingleDirectionTransfersTest {
 
 		@Override
 		protected ReadOnlyTransferDao.TransferType getTransferType() {

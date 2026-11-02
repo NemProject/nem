@@ -6,7 +6,7 @@ import java.text.DecimalFormat;
 import java.util.*;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.math.ColumnVector;
 import org.nem.core.model.Address;
 import org.nem.core.model.primitive.*;
@@ -108,12 +108,12 @@ public class PoiImportanceCalculatorITCase {
 		// Assert:
 		// E > G > F
 		// E > A > others
-		Assert.assertTrue(importances.getAt(4) > importances.getAt(6));// e>g
-		Assert.assertTrue(importances.getAt(6) > importances.getAt(5));// g>f
-		Assert.assertTrue(importances.getAt(4) > importances.getAt(0));// e>a
-		Assert.assertTrue(importances.getAt(0) > importances.getAt(1));// a>b
-		Assert.assertTrue(importances.getAt(0) > importances.getAt(2));// a>c
-		Assert.assertTrue(importances.getAt(0) > importances.getAt(3));// a>d
+		Assertions.assertTrue(importances.getAt(4) > importances.getAt(6));// e>g
+		Assertions.assertTrue(importances.getAt(6) > importances.getAt(5));// g>f
+		Assertions.assertTrue(importances.getAt(4) > importances.getAt(0));// e>a
+		Assertions.assertTrue(importances.getAt(0) > importances.getAt(1));// a>b
+		Assertions.assertTrue(importances.getAt(0) > importances.getAt(2));// a>c
+		Assertions.assertTrue(importances.getAt(0) > importances.getAt(3));// a>d
 	}
 
 	private void addOutlink(final AccountState a, final AccountState b, final BlockHeight blockHeight, final long amount) {
@@ -236,8 +236,8 @@ public class PoiImportanceCalculatorITCase {
 		// Assert
 		LOGGER.info(
 				String.format("The ratio changed from %.03f (without huge account) to %.03f (with huge account).", ratios[0], ratios[1]));
-		Assert.assertTrue(ratios[0] > 0.75);
-		Assert.assertTrue(ratios[1] < 0.25);
+		Assertions.assertTrue(ratios[0] > 0.75);
+		Assertions.assertTrue(ratios[1] < 0.25);
 	}
 
 	@Test
@@ -283,7 +283,7 @@ public class PoiImportanceCalculatorITCase {
 		outputComparison("High outlink strength vs. low outlink strength", user1Importance, user2Importance);
 
 		// Assert
-		Assert.assertTrue(ratio > 1.0);
+		Assertions.assertTrue(ratio > 1.0);
 	}
 
 	@Test
@@ -306,7 +306,7 @@ public class PoiImportanceCalculatorITCase {
 		outputComparison("High balance vs. low balance", user1Importance, user2Importance);
 
 		// Assert
-		Assert.assertTrue(ratio > 10.0);
+		Assertions.assertTrue(ratio > 10.0);
 	}
 
 	@Test
@@ -338,7 +338,7 @@ public class PoiImportanceCalculatorITCase {
 		LOGGER.info("Importances: " + importances);
 
 		// Assert
-		Assert.assertTrue(ratio < 1.0);
+		Assertions.assertTrue(ratio < 1.0);
 	}
 
 	@Test
@@ -361,7 +361,7 @@ public class PoiImportanceCalculatorITCase {
 
 		// Assert: outlinks are given more weight than balance, so the low-balance account
 		// should have boosted its poi by a small amount
-		Assert.assertTrue(ratio > .90);
+		Assertions.assertTrue(ratio > .90);
 	}
 
 	@Test
@@ -427,7 +427,7 @@ public class PoiImportanceCalculatorITCase {
 		// > clustering needs about 110ms.
 		// > POI iterator needs 30ms.
 		// So the context setup is the most expensive step.
-		Assert.assertTrue((stop - start) / count < 2000);
+		Assertions.assertTrue((stop - start) / count < 2000);
 	}
 
 	/**
@@ -464,8 +464,8 @@ public class PoiImportanceCalculatorITCase {
 				final double ratio = prevTimeDiff * 2. / currTimeDiff;
 				LOGGER.info("Prev time: " + prevTimeDiff + "\tCurr Time:" + currTimeDiff + "\tRatio: " + ratio);
 
-				Assert.assertTrue(ratio > 0.75);
-				Assert.assertTrue(currTimeDiff / 1000. < 1000);
+				Assertions.assertTrue(ratio > 0.75);
+				Assertions.assertTrue(currTimeDiff / 1000. < 1000);
 			}
 
 			prevTimeDiff = currTimeDiff;
@@ -507,17 +507,17 @@ public class PoiImportanceCalculatorITCase {
 		for (final MemoryPoolMXBean bean : beans) {
 			LOGGER.info(bean.getName() + " : " + bean.getUsage());
 			if ("PS Eden Space".equals(bean.getName())) {
-				Assert.assertTrue(bean.getUsage().getUsed() < 256000000); // ~256 Mb
+				Assertions.assertTrue(bean.getUsage().getUsed() < 256000000); // ~256 Mb
 			} else if ("PS Survivor Space".equals(bean.getName())) {
-				Assert.assertTrue(bean.getUsage().getUsed() < 256000000); // ~256 Mb
+				Assertions.assertTrue(bean.getUsage().getUsed() < 256000000); // ~256 Mb
 			} else if ("PS Old Gen".equals(bean.getName())) {
-				Assert.assertTrue(bean.getUsage().getUsed() < 512000000); // ~512 Mb
+				Assertions.assertTrue(bean.getUsage().getUsed() < 512000000); // ~512 Mb
 			}
 		}
 
 		// Not so meaningful because the GC will affect this a lot
 		final long heapSizeDiff = endHeapSize - startHeapSize;
-		Assert.assertTrue(heapSizeDiff < 256000000); // ~256 Mb
+		Assertions.assertTrue(heapSizeDiff < 256000000); // ~256 Mb
 
 		for (final GarbageCollectorMXBean bean : ManagementFactory.getGarbageCollectorMXBeans()) {
 			LOGGER.info(bean.getName() + " : " + bean.getCollectionCount() + " : " + bean.getCollectionTime());
@@ -576,7 +576,7 @@ public class PoiImportanceCalculatorITCase {
 	}
 
 	private static void assertRatioIsWithinTolerance(final double ratio, final double tolerance) {
-		Assert.assertTrue(1.0 - tolerance < ratio && ratio < 1.0 + tolerance);
+		Assertions.assertTrue(1.0 - tolerance < ratio && ratio < 1.0 + tolerance);
 	}
 
 	private static AccountState createAccountWithBalance(final long numNEM) {

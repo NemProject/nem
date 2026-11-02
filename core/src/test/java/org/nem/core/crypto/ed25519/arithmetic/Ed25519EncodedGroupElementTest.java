@@ -2,7 +2,7 @@ package org.nem.core.crypto.ed25519.arithmetic;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class Ed25519EncodedGroupElementTest {
 
@@ -12,10 +12,12 @@ public class Ed25519EncodedGroupElementTest {
 		new Ed25519EncodedGroupElement(new byte[32]);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedFromArrayWithIncorrectLength() {
-		// Assert:
-		new Ed25519EncodedGroupElement(new byte[30]);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Assert:
+			new Ed25519EncodedGroupElement(new byte[30]);
+		});
 	}
 
 	// region getRaw
@@ -67,14 +69,16 @@ public class Ed25519EncodedGroupElementTest {
 		}
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void getAffineXThrowsIfEncodedGroupElementIsInvalid() {
-		// Arrange:
-		final Ed25519GroupElement g = Ed25519GroupElement.p2(Ed25519Field.ONE, Ed25519Field.D, Ed25519Field.ONE);
-		final Ed25519EncodedGroupElement encoded = g.encode();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = Ed25519GroupElement.p2(Ed25519Field.ONE, Ed25519Field.D, Ed25519Field.ONE);
+			final Ed25519EncodedGroupElement encoded = g.encode();
 
-		// Assert:
-		encoded.getAffineX();
+			// Assert:
+			encoded.getAffineX();
+		});
 	}
 
 	@Test

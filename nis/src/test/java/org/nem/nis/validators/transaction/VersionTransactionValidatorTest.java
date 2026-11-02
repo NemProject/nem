@@ -4,10 +4,9 @@ import java.util.Collection;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.nem.core.model.*;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.serialization.JsonSerializer;
@@ -17,13 +16,13 @@ import org.nem.nis.ForkConfiguration;
 import org.nem.nis.test.ValidationStates;
 import org.nem.nis.validators.*;
 
-@RunWith(Enclosed.class)
 public class VersionTransactionValidatorTest {
 	private static final long MULTISIG_M_OF_N_FORK = BlockMarkerConstants
 			.MULTISIG_M_OF_N_FORK(NetworkInfos.getTestNetworkInfo().getVersion() << 24);
 	private static final long MOSAICS_FORK = BlockMarkerConstants.MOSAICS_FORK(NetworkInfos.getTestNetworkInfo().getVersion() << 24);
 
-	public static class Fork {
+	@Nested
+	public class Fork {
 
 		// region MULTISIG_M_OF_N_FORK
 
@@ -114,15 +113,16 @@ public class VersionTransactionValidatorTest {
 
 	// region PerTransaction
 
-	@RunWith(Parameterized.class)
-	public static class PerTransaction {
+	@ParameterizedClass
+	@MethodSource("data")
+	@Nested
+	public class PerTransaction {
 		private final TestTransactionRegistry.Entry<?> entry;
 
 		public PerTransaction(final int type) {
 			this.entry = TestTransactionRegistry.findByType(type);
 		}
 
-		@Parameterized.Parameters
 		public static Collection<Object[]> data() {
 			return ParameterizedUtils.wrap(TransactionTypes.getActiveTypes());
 		}

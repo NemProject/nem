@@ -2,15 +2,12 @@ package org.nem.core.model.ncc;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.ValidationResult;
 import org.nem.core.serialization.Deserializer;
 import org.nem.core.test.Utils;
 
-@RunWith(Enclosed.class)
 public class NemAnnounceResultTest {
 
 	private abstract static class NemAnnounceResultTestBase {
@@ -63,7 +60,8 @@ public class NemAnnounceResultTest {
 		protected abstract Hash getExpectedInnerHash();
 	}
 
-	public static class WithoutTransactionHashTest extends NemAnnounceResultTestBase {
+	@Nested
+	public class WithoutTransactionHashTest extends NemAnnounceResultTestBase {
 
 		@Override
 		protected NemAnnounceResult createResult(final ValidationResult result) {
@@ -81,7 +79,8 @@ public class NemAnnounceResultTest {
 		}
 	}
 
-	public static class WithOuterTransactionHashTest extends NemAnnounceResultTestBase {
+	@Nested
+	public class WithOuterTransactionHashTest extends NemAnnounceResultTestBase {
 		private static final Hash DEFAULT_HASH = Utils.generateRandomHash();
 
 		protected NemAnnounceResult createResult(final ValidationResult result) {
@@ -99,7 +98,8 @@ public class NemAnnounceResultTest {
 		}
 	}
 
-	public static class WithOuterAndInnerTransactionHashTest extends NemAnnounceResultTestBase {
+	@Nested
+	public class WithOuterAndInnerTransactionHashTest extends NemAnnounceResultTestBase {
 		private static final Hash DEFAULT_HASH = Utils.generateRandomHash();
 		private static final Hash DEFAULT_INNER_HASH = Utils.generateRandomHash();
 

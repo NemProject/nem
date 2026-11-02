@@ -1,18 +1,15 @@
 package org.nem.core.model;
 
 import java.util.stream.IntStream;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.*;
 
-@RunWith(Enclosed.class)
 public class TransactionFeeCalculatorBeforeForkTest extends AbstractTransactionFeeCalculatorTest {
 	private static final long FEE_UNIT = 2;
 
-	@BeforeClass
+	@BeforeAll
 	public static void setup() {
 		DEFAULT_HEIGHT = new BlockHeight(100);
 		final MosaicFeeInformationLookup lookup = AbstractTransactionFeeCalculatorTest.createMosaicFeeInformationLookup();
@@ -24,12 +21,13 @@ public class TransactionFeeCalculatorBeforeForkTest extends AbstractTransactionF
 		setMultisigSignatureMinimumFee(6_000_000);
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void teardown() {
 		Utils.resetGlobals();
 	}
 
-	public static class TransferMinimumFeeCalculation {
+	@Nested
+	public class TransferMinimumFeeCalculation {
 		private static final long SMALL_TRANSFER_PENALTY = 10;
 		private static final long MIN_TRANSFER_FEE = FEE_UNIT;
 

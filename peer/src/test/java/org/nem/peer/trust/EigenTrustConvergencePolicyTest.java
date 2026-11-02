@@ -2,7 +2,7 @@ package org.nem.peer.trust;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.math.*;
 
 public class EigenTrustConvergencePolicyTest {
@@ -30,8 +30,8 @@ public class EigenTrustConvergencePolicyTest {
 		// Assert:
 		MatcherAssert.assertThat(policy.hasConverged(), IsEqual.equalTo(false));
 		MatcherAssert.assertThat(result.size(), IsEqual.equalTo(2));
-		Assert.assertEquals(1.00, result.absSum(), 0.1);
-		Assert.assertEquals(1.20, result.getAt(0) / result.getAt(1), 0.1);
+		Assertions.assertEquals(1.00, result.absSum(), 0.1);
+		Assertions.assertEquals(1.20, result.getAt(0) / result.getAt(1), 0.1);
 	}
 
 	@Test
@@ -46,8 +46,8 @@ public class EigenTrustConvergencePolicyTest {
 		// Assert:
 		MatcherAssert.assertThat(policy.hasConverged(), IsEqual.equalTo(true));
 		MatcherAssert.assertThat(result.size(), IsEqual.equalTo(2));
-		Assert.assertEquals(1.00, result.absSum(), 0.001);
-		Assert.assertEquals(1.405, result.getAt(0) / result.getAt(1), 0.001);
+		Assertions.assertEquals(1.00, result.absSum(), 0.001);
+		Assertions.assertEquals(1.405, result.getAt(0) / result.getAt(1), 0.001);
 	}
 
 	@Test
@@ -62,8 +62,8 @@ public class EigenTrustConvergencePolicyTest {
 		// Assert:
 		MatcherAssert.assertThat(policy.hasConverged(), IsEqual.equalTo(true));
 		MatcherAssert.assertThat(result.size(), IsEqual.equalTo(2));
-		Assert.assertEquals(1.00, result.absSum(), 0.001);
-		Assert.assertEquals(0.967, result.getAt(0) / result.getAt(1), 0.001);
+		Assertions.assertEquals(1.00, result.absSum(), 0.001);
+		Assertions.assertEquals(0.967, result.getAt(0) / result.getAt(1), 0.001);
 	}
 
 	private static EigenTrustConvergencePolicy createTestPolicy(final int maxIterations, final double epsilon, final double alpha) {

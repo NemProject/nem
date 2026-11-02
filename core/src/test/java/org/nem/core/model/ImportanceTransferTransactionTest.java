@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.model.observers.*;
 import org.nem.core.model.primitive.Amount;
@@ -43,23 +43,27 @@ public class ImportanceTransferTransactionTest {
 		MatcherAssert.assertThat(transaction.getMode(), IsEqual.equalTo(mode));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void transferCannotBeCreatedWithoutRemote() {
-		// Arrange:
-		final Account signer = Utils.generateRandomAccount();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Account signer = Utils.generateRandomAccount();
 
-		// Act:
-		createImportanceTransferTransaction(signer, ImportanceTransferMode.Activate, null);
+			// Act:
+			createImportanceTransferTransaction(signer, ImportanceTransferMode.Activate, null);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void transferCannotBeCreatedWithUnknownDirection() {
-		// Arrange:
-		final Account signer = Utils.generateRandomAccount();
-		final Account remote = Utils.generateRandomAccount();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Account signer = Utils.generateRandomAccount();
+			final Account remote = Utils.generateRandomAccount();
 
-		// Act:
-		createImportanceTransferTransaction(signer, ImportanceTransferMode.Unknown, remote);
+			// Act:
+			createImportanceTransferTransaction(signer, ImportanceTransferMode.Unknown, remote);
+		});
 	}
 
 	@Test

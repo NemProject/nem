@@ -3,7 +3,7 @@ package org.nem.core.crypto.ed25519;
 import java.math.BigInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.crypto.*;
 import org.nem.core.crypto.ed25519.arithmetic.MathUtils;
@@ -105,19 +105,21 @@ public class Ed25519DsaSignerTest extends DsaSignerTest {
 		}
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void signThrowsIfGeneratedSignatureIsNotCanonical() {
-		// Arrange:
-		final CryptoEngine engine = this.getCryptoEngine();
-		final KeyPair keyPair = KeyPair.random(engine);
-		final Ed25519DsaSigner dsaSigner = Mockito.mock(Ed25519DsaSigner.class);
-		final byte[] input = org.nem.core.test.Utils.generateRandomBytes();
-		Mockito.when(dsaSigner.getKeyPair()).thenReturn(keyPair);
-		Mockito.when(dsaSigner.sign(input)).thenCallRealMethod();
-		Mockito.when(dsaSigner.isCanonicalSignature(Mockito.any())).thenReturn(false);
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Arrange:
+			final CryptoEngine engine = this.getCryptoEngine();
+			final KeyPair keyPair = KeyPair.random(engine);
+			final Ed25519DsaSigner dsaSigner = Mockito.mock(Ed25519DsaSigner.class);
+			final byte[] input = org.nem.core.test.Utils.generateRandomBytes();
+			Mockito.when(dsaSigner.getKeyPair()).thenReturn(keyPair);
+			Mockito.when(dsaSigner.sign(input)).thenCallRealMethod();
+			Mockito.when(dsaSigner.isCanonicalSignature(Mockito.any())).thenReturn(false);
 
-		// Act:
-		dsaSigner.sign(input);
+			// Act:
+			dsaSigner.sign(input);
+		});
 	}
 
 	@Test

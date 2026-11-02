@@ -3,22 +3,24 @@ package org.nem.core.messages;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 
 public class MessageFactoryTest {
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotDeserializeUnknownMessage() {
-		// Arrange:
-		final JSONObject object = new JSONObject();
-		object.put("type", 7);
-		final JsonDeserializer deserializer = new JsonDeserializer(object, null);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final JSONObject object = new JSONObject();
+			object.put("type", 7);
+			final JsonDeserializer deserializer = new JsonDeserializer(object, null);
 
-		// Act:
-		deserialize(deserializer);
+			// Act:
+			deserialize(deserializer);
+		});
 	}
 
 	@Test

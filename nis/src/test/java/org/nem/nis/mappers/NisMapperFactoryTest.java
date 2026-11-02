@@ -2,7 +2,7 @@ package org.nem.nis.mappers;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsNull;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.serialization.AccountLookup;
 import org.nem.nis.test.MapperUtils;

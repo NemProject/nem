@@ -3,7 +3,7 @@ package org.nem.core.model;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
@@ -42,13 +42,15 @@ public class VerifiableEntityTest {
 		new MockVerifiableEntity(new Account(publicOnlyKeyPair));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void ctorCannotCreateEntityForAccountWithoutSignerKeyPair() {
-		// Arrange:
-		final Address address = Address.fromEncoded("Alpha");
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Address address = Address.fromEncoded("Alpha");
 
-		// Act:
-		new MockVerifiableEntity(new Account(address));
+			// Act:
+			new MockVerifiableEntity(new Account(address));
+		});
 	}
 
 	@Test
@@ -98,14 +100,16 @@ public class VerifiableEntityTest {
 		MatcherAssert.assertThat(entity.getSignature(), IsNull.nullValue());
 	}
 
-	@Test(expected = SerializationException.class)
+	@Test
 	public void verifiableSerializationRequiresSignature() {
-		// Arrange:
-		final Account signer = Utils.generateRandomAccount();
-		final MockVerifiableEntity entity = new MockVerifiableEntity(signer);
+		Assertions.assertThrows(SerializationException.class, () -> {
+			// Arrange:
+			final Account signer = Utils.generateRandomAccount();
+			final MockVerifiableEntity entity = new MockVerifiableEntity(signer);
 
-		// Act:
-		entity.serialize(new JsonSerializer());
+			// Act:
+			entity.serialize(new JsonSerializer());
+		});
 	}
 
 	@Test
@@ -213,25 +217,29 @@ public class VerifiableEntityTest {
 		MatcherAssert.assertThat(entity.verify(), IsEqual.equalTo(true));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotSignWithoutPrivateKey() {
-		// Arrange:
-		final Account signer = Utils.generateRandomAccount();
-		final Account signerPublicKeyOnly = Utils.createPublicOnlyKeyAccount(signer);
-		final MockVerifiableEntity entity = createRoundTrippedEntity(signer, 7, signerPublicKeyOnly);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Account signer = Utils.generateRandomAccount();
+			final Account signerPublicKeyOnly = Utils.createPublicOnlyKeyAccount(signer);
+			final MockVerifiableEntity entity = createRoundTrippedEntity(signer, 7, signerPublicKeyOnly);
 
-		// Assert:
-		entity.sign();
+			// Assert:
+			entity.sign();
+		});
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void cannotVerifyWithoutSignature() {
-		// Arrange:
-		final Account signer = Utils.generateRandomAccount();
-		final MockVerifiableEntity entity = new MockVerifiableEntity(signer, 7);
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Arrange:
+			final Account signer = Utils.generateRandomAccount();
+			final MockVerifiableEntity entity = new MockVerifiableEntity(signer, 7);
 
-		// Act:
-		entity.verify();
+			// Act:
+			entity.verify();
+		});
 	}
 
 	@Test
@@ -256,16 +264,18 @@ public class VerifiableEntityTest {
 		MatcherAssert.assertThat(entity.verify(), IsEqual.equalTo(true));
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void nonVerifiableRoundTrippedEntityCannotBeVerified() {
-		// Arrange:
-		final Account signer = Utils.generateRandomAccount();
-		final Account signerPublicKeyOnly = Utils.createPublicOnlyKeyAccount(signer);
-		final MockVerifiableEntity originalEntity = new MockVerifiableEntity(signer);
-		final MockVerifiableEntity entity = createNonVerifiableRoundTrippedEntity(originalEntity, signerPublicKeyOnly);
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Arrange:
+			final Account signer = Utils.generateRandomAccount();
+			final Account signerPublicKeyOnly = Utils.createPublicOnlyKeyAccount(signer);
+			final MockVerifiableEntity originalEntity = new MockVerifiableEntity(signer);
+			final MockVerifiableEntity entity = createNonVerifiableRoundTrippedEntity(originalEntity, signerPublicKeyOnly);
 
-		// Assert:
-		entity.verify();
+			// Assert:
+			entity.verify();
+		});
 	}
 
 	// endregion
