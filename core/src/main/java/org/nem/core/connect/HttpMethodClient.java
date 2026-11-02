@@ -1,18 +1,23 @@
 package org.nem.core.connect;
 
-import java.io.Closeable;
+import java.io.*;
 import java.net.*;
-import java.util.concurrent.CompletableFuture;
+import java.nio.ByteBuffer;
+import java.util.List;
+import java.util.concurrent.*;
 import java.util.function.Function;
 import java.util.logging.Logger;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.client.methods.*;
-import org.apache.http.concurrent.FutureCallback;
-import org.apache.http.entity.ByteArrayEntity;
-import org.apache.http.impl.nio.client.*;
-import org.apache.http.message.BasicHeader;
-import org.apache.http.protocol.HTTP;
+import org.apache.hc.client5.http.ConnectTimeoutException;
+import org.apache.hc.client5.http.async.methods.*;
+import org.apache.hc.client5.http.config.*;
+import org.apache.hc.client5.http.impl.async.*;
+import org.apache.hc.client5.http.impl.nio.PoolingAsyncClientConnectionManagerBuilder;
+import org.apache.hc.core5.concurrent.FutureCallback;
+import org.apache.hc.core5.http.*;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.nio.*;
+import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.util.Timeout;
 import org.nem.core.async.SleepFuture;
 import org.nem.core.utils.ExceptionUtils;
 
@@ -45,11 +50,18 @@ public class HttpMethodClient<T> implements Closeable {
 	 * @param requestTimeout The request timeout (in milliseconds) that should be used.
 	 */
 	public HttpMethodClient(final int connectionTimeout, final int socketTimeout, final int requestTimeout) {
-		final RequestConfig config = RequestConfig.custom().setConnectTimeout(connectionTimeout)
-				.setConnectionRequestTimeout(connectionTimeout).setSocketTimeout(socketTimeout).setRedirectsEnabled(false).build();
+		final ConnectionConfig connectionConfig = ConnectionConfig.custom().setConnectTimeout(Timeout.ofMilliseconds(connectionTimeout))
+				.setSocketTimeout(Timeout.ofMilliseconds(socketTimeout)).build();
+		final RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofMilliseconds(connectionTimeout))
+				.setRedirectsEnabled(false).build();
 
-		this.httpClient = HttpAsyncClients.custom().setDefaultRequestConfig(config).setMaxConnPerRoute(MAX_CONNECTIONS_PER_ROUTE)
-				.setMaxConnTotal(MAX_CONNECTIONS).build();
+		// keep HttpClient 4's behaviour: responses are buffered in memory, so never ask peers for compressed responses (a small gzip
+		// body can inflate without bound), and never retry, so a peer cannot trigger retries or delays via Retry-After
+		this.httpClient = HttpAsyncClients.custom().setDefaultRequestConfig(requestConfig).disableContentCompression()
+				.disableAutomaticRetries()
+				.setConnectionManager(PoolingAsyncClientConnectionManagerBuilder.create().setDefaultConnectionConfig(connectionConfig)
+						.setMaxConnPerRoute(MAX_CONNECTIONS_PER_ROUTE).setMaxConnTotal(MAX_CONNECTIONS).build())
+				.build();
 		this.httpClient.start();
 
 		this.requestTimeout = requestTimeout;
@@ -63,7 +75,7 @@ public class HttpMethodClient<T> implements Closeable {
 	 * @return The response from the server.
 	 */
 	public AsyncToken<T> get(final URL url, final HttpResponseStrategy<T> responseStrategy) {
-		return this.sendRequest(url, HttpGet::new, responseStrategy);
+		return this.sendRequest(url, uri -> SimpleRequestBuilder.get(uri).build(), responseStrategy);
 	}
 
 	/**
@@ -78,12 +90,8 @@ public class HttpMethodClient<T> implements Closeable {
 		return this.sendRequest(url, uri -> createPostRequest(uri, request), responseStrategy);
 	}
 
-	private static HttpPost createPostRequest(final URI uri, final HttpPostRequest request) {
-		final HttpPost post = new HttpPost(uri);
-		final ByteArrayEntity entity = new ByteArrayEntity(request.getPayload());
-		entity.setContentEncoding(new BasicHeader(HTTP.CONTENT_TYPE, request.getContentType()));
-		post.setEntity(entity);
-		return post;
+	private static SimpleHttpRequest createPostRequest(final URI uri, final HttpPostRequest request) {
+		return SimpleRequestBuilder.post(uri).setBody(request.getPayload(), ContentType.create(request.getContentType())).build();
 	}
 
 	/**
@@ -93,19 +101,28 @@ public class HttpMethodClient<T> implements Closeable {
 	 * @param responseStrategy The response strategy.
 	 * @return The response from the server.
 	 */
-	private AsyncToken<T> sendRequest(final URL url, final Function<URI, HttpRequestBase> requestFactory,
+	private AsyncToken<T> sendRequest(final URL url, final Function<URI, SimpleHttpRequest> requestFactory,
 			final HttpResponseStrategy<T> responseStrategy) {
 		try {
 			final URI uri = url.toURI();
 
 			final HttpMethodClientFutureCallback callback = new HttpMethodClientFutureCallback();
-			final HttpRequestBase request = requestFactory.apply(uri);
+			final SimpleHttpRequest request = requestFactory.apply(uri);
 			request.setHeader("Accept", responseStrategy.getSupportedContentType());
 
-			this.httpClient.execute(request, callback);
+			final AbortableResponseConsumer responseConsumer = new AbortableResponseConsumer();
+			final Future<SimpleHttpResponse> requestFuture = this.httpClient.execute(SimpleRequestProducer.create(request),
+					responseConsumer, callback);
 
 			final CompletableFuture<T> responseFuture = callback.getFuture()
 					.thenApply(response -> responseStrategy.coerce(request, response));
+
+			// cancelling the future only stops a request that has not got a connection yet; on a reused connection the exchange
+			// keeps the connection leased while the peer streams, so also make the consumer fail, which closes the connection
+			final Runnable abort = () -> {
+				responseConsumer.abort();
+				requestFuture.cancel(true);
+			};
 
 			SleepFuture.create(this.requestTimeout).thenAccept(v -> {
 				if (responseFuture.isDone()) {
@@ -113,10 +130,10 @@ public class HttpMethodClient<T> implements Closeable {
 				}
 
 				LOGGER.warning(String.format("forcibly aborting request to %s", url));
-				request.abort();
+				abort.run();
 			});
 
-			return new AsyncToken<>(request, responseFuture);
+			return new AsyncToken<>(abort, responseFuture);
 		} catch (final URISyntaxException e) {
 			throw new FatalPeerException(e);
 		}
@@ -135,11 +152,11 @@ public class HttpMethodClient<T> implements Closeable {
 	 */
 	public static class AsyncToken<T> {
 
-		private final HttpRequestBase request;
+		private final Runnable abort;
 		private final CompletableFuture<T> future;
 
-		private AsyncToken(final HttpRequestBase request, final CompletableFuture<T> future) {
-			this.request = request;
+		private AsyncToken(final Runnable abort, final CompletableFuture<T> future) {
+			this.abort = abort;
 			this.future = future;
 		}
 
@@ -165,20 +182,77 @@ public class HttpMethodClient<T> implements Closeable {
 		 * Aborts the HTTP operation.
 		 */
 		public void abort() {
-			this.request.abort();
+			this.abort.run();
 		}
 	}
 
-	private static class HttpMethodClientFutureCallback implements FutureCallback<HttpResponse> {
+	/**
+	 * Buffers the response like SimpleResponseConsumer, but fails once aborted, so the connection is closed instead of returned to the pool
+	 * while the peer is still sending the response.
+	 */
+	private static class AbortableResponseConsumer implements AsyncResponseConsumer<SimpleHttpResponse> {
+		private final AsyncResponseConsumer<SimpleHttpResponse> consumer = SimpleResponseConsumer.create();
+		private volatile boolean aborted;
 
-		private final CompletableFuture<HttpResponse> future = new CompletableFuture<>();
+		public void abort() {
+			this.aborted = true;
+		}
 
-		public CompletableFuture<HttpResponse> getFuture() {
+		private void checkNotAborted() throws IOException {
+			if (this.aborted) {
+				throw new IOException("request aborted");
+			}
+		}
+
+		@Override
+		public void consumeResponse(final HttpResponse response, final EntityDetails entityDetails, final HttpContext context,
+				final FutureCallback<SimpleHttpResponse> resultCallback) throws HttpException, IOException {
+			this.checkNotAborted();
+			this.consumer.consumeResponse(response, entityDetails, context, resultCallback);
+		}
+
+		@Override
+		public void informationResponse(final HttpResponse response, final HttpContext context) throws HttpException, IOException {
+			this.consumer.informationResponse(response, context);
+		}
+
+		@Override
+		public void updateCapacity(final CapacityChannel capacityChannel) throws IOException {
+			this.consumer.updateCapacity(capacityChannel);
+		}
+
+		@Override
+		public void consume(final ByteBuffer src) throws IOException {
+			this.checkNotAborted();
+			this.consumer.consume(src);
+		}
+
+		@Override
+		public void streamEnd(final List<? extends Header> trailers) throws HttpException, IOException {
+			this.consumer.streamEnd(trailers);
+		}
+
+		@Override
+		public void failed(final Exception cause) {
+			this.consumer.failed(cause);
+		}
+
+		@Override
+		public void releaseResources() {
+			this.consumer.releaseResources();
+		}
+	}
+
+	private static class HttpMethodClientFutureCallback implements FutureCallback<SimpleHttpResponse> {
+
+		private final CompletableFuture<SimpleHttpResponse> future = new CompletableFuture<>();
+
+		public CompletableFuture<SimpleHttpResponse> getFuture() {
 			return this.future;
 		}
 
 		@Override
-		public void completed(final HttpResponse httpResponse) {
+		public void completed(final SimpleHttpResponse httpResponse) {
 			this.future.complete(httpResponse);
 		}
 
@@ -188,10 +262,12 @@ public class HttpMethodClient<T> implements Closeable {
 		}
 
 		private static Exception wrapException(final Exception e) {
-			if (SocketTimeoutException.class == e.getClass()) {
-				return new BusyPeerException(e);
-			} else if (ConnectException.class == e.getClass()) {
+			// HttpClient 4 reported refused connections and connect timeouts as a plain ConnectException; HttpClient 5 reports them as
+			// HttpHostConnectException (a ConnectException) and ConnectTimeoutException (a SocketTimeoutException), so check it first
+			if (e instanceof ConnectException || e instanceof ConnectTimeoutException) {
 				return new InactivePeerException(e);
+			} else if (e instanceof SocketTimeoutException) {
+				return new BusyPeerException(e);
 			} else {
 				return new FatalPeerException(e);
 			}

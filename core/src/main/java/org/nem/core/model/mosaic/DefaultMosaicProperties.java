@@ -8,7 +8,7 @@ import org.nem.core.utils.MustBe;
 /**
  * Class holding properties of a mosaic.
  */
-public class DefaultMosaicProperties implements MosaicProperties {
+public final class DefaultMosaicProperties implements MosaicProperties {
 	private final NemProperties properties;
 
 	/**

@@ -1,11 +1,8 @@
 package org.nem.core.connect.client;
 
-import java.io.ByteArrayInputStream;
 import java.net.*;
 import java.util.concurrent.CompletableFuture;
 import net.minidev.json.JSONObject;
-import org.apache.http.*;
-import org.apache.http.client.methods.HttpRequestBase;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.junit.jupiter.api.*;
@@ -148,17 +145,8 @@ public class DefaultAsyncNemConnectorTest {
 		final TestContext context = new TestContext();
 		final HttpErrorResponseDeserializerUnionStrategy strategy = context.connector.getResponseStrategy();
 
-		final HttpResponse response = Mockito.mock(HttpResponse.class);
-		final StatusLine statusLine = Mockito.mock(StatusLine.class);
-		Mockito.when(response.getStatusLine()).thenReturn(statusLine);
-		Mockito.when(statusLine.getStatusCode()).thenReturn(200);
-
-		final HttpEntity entity = Mockito.mock(HttpEntity.class);
-		final ByteArrayInputStream inputStream = new ByteArrayInputStream(JsonSerializer.serializeToBytes(new MockSerializableEntity()));
-		Mockito.when(response.getEntity()).thenReturn(entity);
-		Mockito.when(entity.getContent()).thenReturn(inputStream);
-
-		final ErrorResponseDeserializerUnion union = strategy.coerce(Mockito.mock(HttpRequestBase.class), response);
+		final ErrorResponseDeserializerUnion union = ConnectUtils.coerce(200, JsonSerializer.serializeToBytes(new MockSerializableEntity()),
+				strategy);
 
 		// Act:
 		final DeserializationContext deserializationContext = union.getDeserializer().getContext();

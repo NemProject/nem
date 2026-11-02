@@ -74,7 +74,7 @@ public class MosaicEntry implements ReadOnlyMosaicEntry {
 	private void increaseSupplyImpl(final Supply increase) {
 		final int divisibility = this.mosaicDefinition.getProperties().getDivisibility();
 		this.supply = MosaicUtils.add(divisibility, this.supply, increase);
-		this.getBalances().incrementBalance(this.getCreatorAddress(), this.toQuantity(increase));
+		this.balances.incrementBalance(this.getCreatorAddress(), this.toQuantity(increase));
 	}
 
 	/**
@@ -84,7 +84,7 @@ public class MosaicEntry implements ReadOnlyMosaicEntry {
 	 */
 	public void decreaseSupply(final Supply decrease) {
 		this.supply = this.getSupply().subtract(decrease);
-		this.getBalances().decrementBalance(this.getCreatorAddress(), this.toQuantity(decrease));
+		this.balances.decrementBalance(this.getCreatorAddress(), this.toQuantity(decrease));
 	}
 
 	private Quantity toQuantity(final Supply supply) {
@@ -102,6 +102,6 @@ public class MosaicEntry implements ReadOnlyMosaicEntry {
 	}
 
 	private Address getCreatorAddress() {
-		return this.getMosaicDefinition().getCreator().getAddress();
+		return this.mosaicDefinition.getCreator().getAddress();
 	}
 }

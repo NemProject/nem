@@ -1500,7 +1500,7 @@ public abstract class AbstractTransactionValidationTest {
 		return transaction;
 	}
 
-	public static class TestContext {
+	public static final class TestContext {
 		public final ReadOnlyNisCache nisCache = NisCacheFactory.createReal();
 
 		public TestContext() {

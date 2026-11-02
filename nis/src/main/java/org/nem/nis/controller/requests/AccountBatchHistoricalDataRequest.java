@@ -10,7 +10,7 @@ import org.nem.core.serialization.Deserializer;
 /**
  * Model that contains data for requesting batch historical account data.
  */
-public class AccountBatchHistoricalDataRequest {
+public final class AccountBatchHistoricalDataRequest {
 	private final Collection<SerializableAccountId> accountIds;
 	private final HistoricalDataRequest historicalDataRequest;
 

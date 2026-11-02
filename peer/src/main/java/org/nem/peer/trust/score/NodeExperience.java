@@ -6,7 +6,7 @@ import org.nem.core.time.TimeInstant;
 /**
  * Represents experience one node has with another node.
  */
-public class NodeExperience implements SerializableEntity {
+public final class NodeExperience implements SerializableEntity {
 	private final PositiveLong successfulCalls = new PositiveLong(0);
 	private final PositiveLong failedCalls = new PositiveLong(0);
 	private TimeInstant lastUpdateTime;

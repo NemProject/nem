@@ -7,7 +7,7 @@ import org.nem.peer.trust.score.*;
 /**
  * EigenTrust++ algorithm implementation.
  */
-public class EigenTrustPlusPlus extends EigenTrust {
+public final class EigenTrustPlusPlus extends EigenTrust {
 
 	private final CredibilityScores credibilityScores = new CredibilityScores();
 

@@ -16,7 +16,7 @@ import org.nem.nis.state.AccountState;
 import org.nem.nis.test.NisUtils;
 import org.nem.nis.time.synchronization.filter.*;
 
-public class Network {
+public final class Network {
 	private static final Logger LOGGER = Logger.getLogger(Network.class.getName());
 	private static final double TOLERABLE_MAX_STANDARD_DEVIATION = 2000;
 	private static final long SECOND = 1000;

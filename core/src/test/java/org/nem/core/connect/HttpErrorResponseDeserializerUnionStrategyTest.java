@@ -1,12 +1,9 @@
 package org.nem.core.connect;
 
 import java.io.*;
-import org.apache.http.*;
-import org.apache.http.client.methods.HttpRequestBase;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.junit.jupiter.api.*;
-import org.mockito.Mockito;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 import org.nem.core.time.TimeInstant;
@@ -60,31 +57,8 @@ public class HttpErrorResponseDeserializerUnionStrategyTest {
 		MatcherAssert.assertThat(union.hasBody(), IsEqual.equalTo(false));
 	}
 
-	@Test
-	public void coerceThrowsFatalPeerExceptionOnIoError() throws IOException {
-		Assertions.assertThrows(FatalPeerException.class, () -> {
-			// Arrange:
-			final HttpErrorResponseDeserializerUnionStrategy strategy = new HttpErrorResponseDeserializerUnionStrategy(null);
-
-			// Act:
-			ConnectUtils.coerceStreamWithIoError(strategy);
-		});
-	}
-
 	private static ErrorResponseDeserializerUnion coerceUnion(final int statusCode, final byte[] serializedBytes,
-			final DeserializationContext context) throws IOException {
-		// Arrange:
-		final HttpErrorResponseDeserializerUnionStrategy strategy = new HttpErrorResponseDeserializerUnionStrategy(context);
-
-		final HttpResponse response = Mockito.mock(HttpResponse.class);
-		ConnectUtils.mockStatusCode(response, statusCode);
-
-		final HttpEntity entity = Mockito.mock(HttpEntity.class);
-		final ByteArrayInputStream inputStream = new ByteArrayInputStream(serializedBytes);
-		Mockito.when(response.getEntity()).thenReturn(entity);
-		Mockito.when(entity.getContent()).thenReturn(inputStream);
-
-		// Act:
-		return strategy.coerce(Mockito.mock(HttpRequestBase.class), response);
+			final DeserializationContext context) {
+		return ConnectUtils.coerce(statusCode, serializedBytes, new HttpErrorResponseDeserializerUnionStrategy(context));
 	}
 }

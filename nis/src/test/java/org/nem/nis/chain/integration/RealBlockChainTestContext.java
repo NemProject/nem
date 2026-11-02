@@ -28,7 +28,7 @@ import org.nem.specific.deploy.NisConfiguration;
 /**
  * A test context for testing an almost real block-chain. The only mocks are the daos.
  */
-public class RealBlockChainTestContext {
+public final class RealBlockChainTestContext {
 	private static final int MAX_TRANSACTIONS_PER_BLOCK = NisTestConstants.MAX_TRANSACTIONS_PER_BLOCK;
 	private final MockAccountDao accountDao = new MockAccountDao();
 	private final BlockDao blockDao = new MockBlockDao(MockBlockDao.MockBlockDaoMode.MultipleBlocks, this.accountDao);

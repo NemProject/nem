@@ -3,7 +3,7 @@ package org.nem.peer.trust.score;
 /**
  * Simple class that wraps a long and constrains it to a positive value.
  */
-public class PositiveLong {
+public final class PositiveLong {
 
 	private long value;
 

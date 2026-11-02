@@ -21,7 +21,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 @Service
-public class MessagingService implements BlockListener, UnconfirmedTransactionListener {
+public final class MessagingService implements BlockListener, UnconfirmedTransactionListener {
 	public static final BlockHeight JS_MAX_SAFE_INTEGER = new BlockHeight(9007199254740991L); // 2^53 -1
 
 	private final SimpMessagingTemplate messagingTemplate;

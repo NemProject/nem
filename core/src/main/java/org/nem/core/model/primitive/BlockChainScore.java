@@ -6,7 +6,7 @@ import org.nem.core.serialization.*;
 /**
  * Represents a score for an entire block chain.
  */
-public class BlockChainScore extends AbstractPrimitive<BlockChainScore, BigInteger> implements SerializableEntity {
+public final class BlockChainScore extends AbstractPrimitive<BlockChainScore, BigInteger> implements SerializableEntity {
 
 	/**
 	 * Value representing initial score.

@@ -5,7 +5,7 @@ import org.nem.core.serialization.*;
 /**
  * Represents a node in the NEM network. Each Node is uniquely identified by its endpoint.
  */
-public class Node implements SerializableEntity {
+public final class Node implements SerializableEntity {
 	private final NodeIdentity identity;
 	private NodeEndpoint endpoint;
 	private NodeMetaData metaData;

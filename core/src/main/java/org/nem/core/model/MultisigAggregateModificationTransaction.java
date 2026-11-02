@@ -12,7 +12,7 @@ import org.nem.core.time.TimeInstant;
  * number of cosignatories for a transaction can be set. <br>
  * First such transaction converts an account to multisig account.
  */
-public class MultisigAggregateModificationTransaction extends Transaction {
+public final class MultisigAggregateModificationTransaction extends Transaction {
 	private static final int MIN_MODIFICATION_VERSION = 2;
 	private static final int CURRENT_VERSION = MIN_MODIFICATION_VERSION;
 	private final List<MultisigCosignatoryModification> cosignatoryModifications;

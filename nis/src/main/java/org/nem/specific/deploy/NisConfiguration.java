@@ -10,7 +10,7 @@ import org.nem.nis.ForkConfiguration;
 /**
  * Class responsible for holding all NIS configuration settings. A NIS reboot is required for configuration changes to take effect.
  */
-public class NisConfiguration extends CommonConfiguration {
+public final class NisConfiguration extends CommonConfiguration {
 	private final boolean shouldAutoBoot;
 	private final PrivateKey bootKey;
 	private final String bootName;

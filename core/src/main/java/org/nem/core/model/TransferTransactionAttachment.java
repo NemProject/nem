@@ -8,7 +8,7 @@ import org.nem.core.model.primitive.Quantity;
 /**
  * An attachment that can be attached to a transfer transaction.
  */
-public class TransferTransactionAttachment {
+public final class TransferTransactionAttachment {
 	private final Map<MosaicId, Quantity> mosaicTransfers = new HashMap<>();
 	private Message message;
 

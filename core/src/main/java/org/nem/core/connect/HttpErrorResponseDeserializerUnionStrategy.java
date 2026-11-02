@@ -1,12 +1,9 @@
 package org.nem.core.connect;
 
-import java.io.InputStreamReader;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import net.minidev.json.JSONValue;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpRequestBase;
+import org.apache.hc.client5.http.async.methods.*;
 import org.nem.core.serialization.DeserializationContext;
-import org.nem.core.utils.ExceptionUtils;
 
 /**
  * Strategy for coercing an HTTP response into an ErrorResponseDeserializerUnion.
@@ -25,11 +22,9 @@ public class HttpErrorResponseDeserializerUnionStrategy implements HttpResponseS
 	}
 
 	@Override
-	public ErrorResponseDeserializerUnion coerce(final HttpRequestBase request, final HttpResponse response) {
-		return ExceptionUtils.propagate(
-				() -> new ErrorResponseDeserializerUnion(response.getStatusLine().getStatusCode(),
-						JSONValue.parse(new InputStreamReader(response.getEntity().getContent(), Charset.forName("UTF-8"))), this.context),
-				FatalPeerException::new);
+	public ErrorResponseDeserializerUnion coerce(final SimpleHttpRequest request, final SimpleHttpResponse response) {
+		final String body = null == response.getBodyBytes() ? "" : new String(response.getBodyBytes(), StandardCharsets.UTF_8);
+		return new ErrorResponseDeserializerUnion(response.getCode(), JSONValue.parse(body), this.context);
 	}
 
 	@Override

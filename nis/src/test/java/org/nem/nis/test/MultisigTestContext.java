@@ -12,7 +12,7 @@ import org.nem.nis.state.*;
 import org.nem.nis.validators.*;
 import org.nem.nis.validators.transaction.*;
 
-public class MultisigTestContext {
+public final class MultisigTestContext {
 	private final AccountStateCache accountStateCache = Mockito.mock(AccountStateCache.class);
 	private final AccountCache accountCache = Mockito.mock(AccountCache.class);
 	private final ForkConfiguration forkConfiguration = new ForkConfiguration.Builder().build();

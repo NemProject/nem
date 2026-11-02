@@ -3,7 +3,7 @@ package org.nem.core.model.primitive;
 /**
  * Represents the age of a node with respect to time synchronization.
  */
-public class NodeAge extends AbstractPrimitive<NodeAge, Long> {
+public final class NodeAge extends AbstractPrimitive<NodeAge, Long> {
 
 	/**
 	 * Creates a node age.

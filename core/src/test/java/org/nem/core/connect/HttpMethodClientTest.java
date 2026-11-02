@@ -3,12 +3,12 @@ package org.nem.core.connect;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.*;
 import com.github.tomakehurst.wiremock.matching.UrlPattern;
+import java.io.*;
 import java.net.*;
-import java.util.concurrent.CancellationException;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.*;
 import java.util.function.*;
-import org.apache.http.*;
-import org.apache.http.client.methods.HttpRequestBase;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.client5.http.async.methods.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.junit.jupiter.api.*;
@@ -38,9 +38,92 @@ public class HttpMethodClientTest {
 		public PostMethodTest() {
 			super("POST", HttpMethodClientTest::sendPost);
 		}
+
+		@Test
+		public void sendPostsPayloadWithContentType() {
+			this.runTestJsonWithMockService((mockService, requestUrl) -> {
+				// Arrange:
+				final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
+				final HttpJsonPostRequest request = new HttpJsonPostRequest(new MockSerializableEntity());
+
+				// Act:
+				client.post(this.stringToUrl(requestUrl), request, DEFAULT_STRATEGY).get();
+
+				// Assert:
+				mockService.verify(WireMock.postRequestedFor(WireMock.urlEqualTo(URI.create(requestUrl).getPath()))
+						.withHeader("Content-Type", WireMock.equalTo("application/json"))
+						.withRequestBody(WireMock.binaryEqualTo(request.getPayload())));
+			});
+		}
 	}
 
-	private static HttpMethodClient<Deserializer> createClient(final int timeout) {
+	@Test
+	public void abortClosesReusedConnectionWhileResponseIsStreaming() throws Exception {
+		try (final ServerSocket serverSocket = new ServerSocket(0, 50, InetAddress.getLoopbackAddress())) {
+			// Arrange: the server answers /fast, then streams the /slow body one byte at a time on the same connection
+			final CountDownLatch streaming = new CountDownLatch(1);
+			final CompletableFuture<Void> connectionClosed = new CompletableFuture<>();
+			final Thread server = new Thread(() -> serveFastThenStreamSlowly(serverSocket, streaming, connectionClosed));
+			server.setDaemon(true);
+			server.start();
+
+			final String baseUrl = String.format("http://127.0.0.1:%d", serverSocket.getLocalPort());
+			final HttpMethodClient<Object> client = createClient(GOOD_TIMEOUT);
+			final MockHttpResponseStrategy<Object> strategy = new MockHttpResponseStrategy<>();
+
+			// - the first request leaves an idle kept-alive connection in the pool, which the second request reuses
+			client.get(URI.create(baseUrl + "/fast").toURL(), strategy).get();
+			final HttpMethodClient.AsyncToken<Object> token = client.get(URI.create(baseUrl + "/slow").toURL(), strategy);
+			MatcherAssert.assertThat(streaming.await(5, TimeUnit.SECONDS), IsEqual.equalTo(true));
+
+			// Act:
+			token.abort();
+
+			// Assert: the connection is closed instead of staying leased while the peer keeps streaming
+			connectionClosed.get(5, TimeUnit.SECONDS);
+			client.close();
+		}
+	}
+
+	private static void serveFastThenStreamSlowly(final ServerSocket serverSocket, final CountDownLatch streaming,
+			final CompletableFuture<Void> connectionClosed) {
+		try (final Socket socket = serverSocket.accept()) {
+			final InputStream in = new BufferedInputStream(socket.getInputStream());
+			final OutputStream out = socket.getOutputStream();
+			readRequestHead(in);
+			out.write("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok".getBytes(StandardCharsets.US_ASCII));
+			out.flush();
+
+			readRequestHead(in);
+			out.write("HTTP/1.1 200 OK\r\nContent-Length: 1000000\r\n\r\n".getBytes(StandardCharsets.US_ASCII));
+			out.flush();
+			streaming.countDown();
+			for (int i = 0; i < 200; ++i) {
+				out.write('x');
+				out.flush();
+				Thread.sleep(100);
+			}
+		} catch (final IOException e) {
+			// writing fails once the client has closed the connection
+			connectionClosed.complete(null);
+		} catch (final InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+	}
+
+	private static void readRequestHead(final InputStream in) throws IOException {
+		int matched = 0;
+		while (matched < 4) {
+			final int c = in.read();
+			if (-1 == c) {
+				throw new EOFException();
+			}
+
+			matched = c == "\r\n\r\n".charAt(matched) ? matched + 1 : ('\r' == c ? 1 : 0);
+		}
+	}
+
+	private static <T> HttpMethodClient<T> createClient(final int timeout) {
 		return new HttpMethodClient<>(timeout, timeout, 10000);
 	}
 
@@ -112,7 +195,8 @@ public class HttpMethodClientTest {
 				this.strategy.send(client, this.stringToUrl(requestUrl), strategy).get();
 
 				// Assert:
-				Mockito.verify(strategy, Mockito.times(1)).coerce(Mockito.any(HttpRequestBase.class), Mockito.any(HttpResponse.class));
+				Mockito.verify(strategy, Mockito.times(1)).coerce(Mockito.any(SimpleHttpRequest.class),
+						Mockito.any(SimpleHttpResponse.class));
 			});
 		}
 
@@ -149,6 +233,53 @@ public class HttpMethodClientTest {
 		}
 
 		@Test
+		public void sendDoesNotRequestCompressedResponses() {
+			this.runTestJsonWithMockService((mockService, requestUrl) -> {
+				// Arrange:
+				final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
+
+				// Act:
+				this.strategy.send(client, this.stringToUrl(requestUrl), DEFAULT_STRATEGY).get();
+
+				// Assert: responses are buffered in memory, so a compressed response from a peer could inflate without bound
+				mockService.verify(
+						WireMock.anyRequestedFor(WireMock.urlEqualTo(URI.create(requestUrl).getPath())).withoutHeader("Accept-Encoding"));
+			});
+		}
+
+		@Test
+		public void sendDoesNotRetryWhenPeerAsksToRetryLater() {
+			this.runTestWithMockService((mockService, requestUrl) -> {
+				// Arrange:
+				final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
+
+				// Act:
+				Assertions.assertThrows(FatalPeerException.class,
+						() -> this.strategy.send(client, this.stringToUrl(requestUrl), DEFAULT_STRATEGY).get());
+
+				// Assert: a peer must not be able to make the client retry (or wait) via Retry-After
+				mockService.verify(1, WireMock.anyRequestedFor(WireMock.urlEqualTo(TIMEOUT_ENDPOINT_URI)));
+			}, new MappingBuilder[]{
+					createRetryLaterStub(WireMock::get), createRetryLaterStub(WireMock::post)
+			}, TIMEOUT_URL);
+		}
+
+		private static MappingBuilder createRetryLaterStub(final Function<UrlPattern, MappingBuilder> createBuilder) {
+			return createBuilder.apply(WireMock.urlEqualTo(TIMEOUT_ENDPOINT_URI))
+					.willReturn(WireMock.aResponse().withStatus(503).withHeader("Retry-After", "1"));
+		}
+
+		@Test
+		public void sendThrowsInactivePeerExceptionOnConnectTimeout() {
+			// Arrange: 10.255.255.1 is not routable, so the connection attempt times out
+			final HttpMethodClient<Deserializer> client = new HttpMethodClient<>(500, GOOD_TIMEOUT, GOOD_TIMEOUT);
+
+			// Act + Assert:
+			Assertions.assertThrows(InactivePeerException.class,
+					() -> this.strategy.send(client, this.stringToUrl("http://10.255.255.1"), DEFAULT_STRATEGY).get());
+		}
+
+		@Test
 		public void sendThrowsBusyPeerExceptionOnSocketTimeout() {
 			Assertions.assertThrows(BusyPeerException.class, () -> {
 				this.runTestWithTimeoutService((mockService, requestUrl) -> {
@@ -163,7 +294,7 @@ public class HttpMethodClientTest {
 			});
 		}
 
-		private void runTestJsonWithMockService(final BiConsumer<WireMockServer, String> action) {
+		protected void runTestJsonWithMockService(final BiConsumer<WireMockServer, String> action) {
 			this.runTestWithMockService(action, new MappingBuilder[]{
 					createJsonTestEndpointStub(WireMock::get), createJsonTestEndpointStub(WireMock::post)
 			}, GOOD_URL);
@@ -263,7 +394,7 @@ public class HttpMethodClientTest {
 			});
 		}
 
-		private URL stringToUrl(final String s) {
+		protected URL stringToUrl(final String s) {
 			return ExceptionUtils.propagate(() -> URI.create(s).toURL());
 		}
 	}
@@ -274,10 +405,9 @@ public class HttpMethodClientTest {
 		private String requestAcceptHeader;
 
 		@Override
-		public T coerce(final HttpRequestBase request, final HttpResponse response) {
-			final HttpEntity entity = response.getEntity();
+		public T coerce(final SimpleHttpRequest request, final SimpleHttpResponse response) {
 			this.requestMethod = request.getMethod();
-			this.requestContentType = null == entity ? null : ContentType.get(entity).getMimeType();
+			this.requestContentType = null == response.getContentType() ? null : response.getContentType().getMimeType();
 			this.requestAcceptHeader = request.getFirstHeader("Accept").getValue();
 			return null;
 		}

@@ -34,8 +34,8 @@ public class DbAccount {
 	}
 
 	public DbAccount(final String printableKey, final PublicKey publicKey) {
-		this.setPrintableKey(printableKey);
-		this.setPublicKey(publicKey);
+		this.printableKey = printableKey;
+		this.publicKey = null == publicKey ? null : publicKey.getRaw();
 	}
 
 	public Long getId() {

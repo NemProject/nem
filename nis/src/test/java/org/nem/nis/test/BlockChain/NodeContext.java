@@ -23,7 +23,7 @@ import org.nem.nis.test.*;
 import org.nem.peer.connect.*;
 import org.nem.peer.requests.*;
 
-public class NodeContext {
+public final class NodeContext {
 	private static final Logger LOGGER = Logger.getLogger(NodeContext.class.getName());
 	private final Node node;
 	private final BlockChain blockChain;

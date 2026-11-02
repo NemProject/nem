@@ -10,7 +10,7 @@ import org.nem.core.time.TimeInstant;
 /**
  * A multisig transaction.
  */
-public class MultisigTransaction extends Transaction {
+public final class MultisigTransaction extends Transaction {
 	private final Transaction otherTransaction;
 	private final Hash otherTransactionHash;
 	private final SortedSet<MultisigSignatureTransaction> signatureTransactions = new TreeSet<>(

@@ -7,7 +7,7 @@ import org.nem.core.serialization.*;
 /**
  * Represents a fully qualified namespace name (immutable).
  */
-public class NamespaceId {
+public final class NamespaceId {
 	public static final int MAX_ROOT_LENGTH = 16;
 	public static final int MAX_SUBLEVEL_LENGTH = 64;
 	private static final int MAX_DEPTH = 3;

@@ -6,7 +6,7 @@ import org.nem.core.utils.MustBe;
 /**
  * Represents a part of a namespace id
  */
-public class NamespaceIdPart {
+public final class NamespaceIdPart {
 	private final String id;
 	private static final Pattern ID_PATTERN = Pattern.compile("^[a-z0-9][a-z0-9_-]*");
 

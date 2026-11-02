@@ -15,7 +15,7 @@ import org.nem.core.utils.MustBe;
 /**
  * A transaction that represents the exchange of funds/mosaics and/or a message between a sender and a recipient.
  */
-public class TransferTransaction extends Transaction {
+public final class TransferTransaction extends Transaction {
 	private static final int MOSAICS_VERSION = 2;
 	private static final int CURRENT_VERSION = 2;
 	private final Amount amount;

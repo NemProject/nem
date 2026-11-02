@@ -8,7 +8,7 @@ import org.nem.core.model.primitive.NodeId;
 /**
  * Represents a set of neighbors for a node.
  */
-public class NodeNeighbors implements Iterable<NodeId> {
+public final class NodeNeighbors implements Iterable<NodeId> {
 	private final SparseBitmap neighborIds;
 	private int maxId;
 

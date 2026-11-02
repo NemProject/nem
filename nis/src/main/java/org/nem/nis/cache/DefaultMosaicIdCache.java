@@ -11,7 +11,7 @@ import org.nem.nis.dbmodel.DbMosaicId;
 /**
  * Cache which holds a bidirectional MosaicId <--> DbMosaicId map.
  */
-public class DefaultMosaicIdCache implements MosaicIdCache {
+public final class DefaultMosaicIdCache implements MosaicIdCache {
 	private final Map<DbMosaicId, DbMosaicIds> dbMosaicIdsMap = new ConcurrentHashMap<>();
 	private final BidiMap<MosaicId, DbMosaicId> map = new DualHashBidiMap<>();
 

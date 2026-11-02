@@ -1,8 +1,7 @@
 package org.nem.core.test;
 
-import java.io.*;
-import org.apache.http.*;
-import org.apache.http.client.methods.HttpRequestBase;
+import org.apache.hc.client5.http.async.methods.*;
+import org.apache.hc.core5.http.ContentType;
 import org.mockito.Mockito;
 import org.nem.core.connect.*;
 import org.nem.core.serialization.Deserializer;
@@ -18,52 +17,22 @@ public class ConnectUtils {
 	 * @param serializedBytes The bytes.
 	 * @param strategy The strategy.
 	 * @return The deserializer.
-	 * @throws IOException On an IO error.
 	 */
-	public static Deserializer coerceDeserializer(final byte[] serializedBytes, final HttpDeserializerResponseStrategy strategy)
-			throws IOException {
-		// Arrange:
-		final HttpResponse response = Mockito.mock(HttpResponse.class);
-		mockStatusCode(response, 200);
-
-		final HttpEntity entity = Mockito.mock(HttpEntity.class);
-		final ByteArrayInputStream inputStream = new ByteArrayInputStream(serializedBytes);
-		Mockito.when(response.getEntity()).thenReturn(entity);
-		Mockito.when(entity.getContent()).thenReturn(inputStream);
-
-		// Act:
-		return strategy.coerce(Mockito.mock(HttpRequestBase.class), response);
+	public static Deserializer coerceDeserializer(final byte[] serializedBytes, final HttpDeserializerResponseStrategy strategy) {
+		return coerce(200, serializedBytes, strategy);
 	}
 
 	/**
-	 * Mocks the response to return the specified status code.
+	 * Coerces a response with the specified status code and body using the specified strategy.
 	 *
-	 * @param response The response.
 	 * @param statusCode The status code.
-	 */
-	public static void mockStatusCode(final HttpResponse response, final int statusCode) {
-		// Arrange:
-		final StatusLine statusLine = Mockito.mock(StatusLine.class);
-		Mockito.when(response.getStatusLine()).thenReturn(statusLine);
-		Mockito.when(statusLine.getStatusCode()).thenReturn(statusCode);
-	}
-
-	/**
-	 * Attempts to coerce a stream that throws an IOException.
-	 *
+	 * @param body The body.
 	 * @param strategy The strategy.
-	 * @throws IOException On an IO error.
+	 * @param <T> The type of the coerced result.
+	 * @return The coerced result.
 	 */
-	public static void coerceStreamWithIoError(final HttpResponseStrategy<?> strategy) throws IOException {
-		// Arrange:
-		final HttpResponse response = Mockito.mock(HttpResponse.class);
-		mockStatusCode(response, 200);
-
-		final HttpEntity entity = Mockito.mock(HttpEntity.class);
-		Mockito.when(response.getEntity()).thenReturn(entity);
-		Mockito.when(entity.getContent()).thenThrow(new IOException());
-
-		// Act:
-		strategy.coerce(Mockito.mock(HttpRequestBase.class), response);
+	public static <T> T coerce(final int statusCode, final byte[] body, final HttpResponseStrategy<T> strategy) {
+		final SimpleHttpResponse response = SimpleHttpResponse.create(statusCode, body, ContentType.APPLICATION_JSON);
+		return strategy.coerce(Mockito.mock(SimpleHttpRequest.class), response);
 	}
 }

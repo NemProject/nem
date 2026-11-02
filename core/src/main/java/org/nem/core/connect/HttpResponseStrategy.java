@@ -1,7 +1,6 @@
 package org.nem.core.connect;
 
-import org.apache.http.HttpResponse;
-import org.apache.http.client.methods.HttpRequestBase;
+import org.apache.hc.client5.http.async.methods.*;
 
 /**
  * Strategy for coercing an HTTP response into a specific type.
@@ -17,7 +16,7 @@ public interface HttpResponseStrategy<T> {
 	 * @param response The response.
 	 * @return The coerced result.
 	 */
-	T coerce(final HttpRequestBase request, final HttpResponse response);
+	T coerce(final SimpleHttpRequest request, final SimpleHttpResponse response);
 
 	/**
 	 * Gets the supported content type.

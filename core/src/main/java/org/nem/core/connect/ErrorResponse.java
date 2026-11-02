@@ -8,7 +8,7 @@ import org.nem.core.utils.HttpStatus;
 /**
  * Response that is returned when an action fails.
  */
-public class ErrorResponse implements SerializableEntity {
+public final class ErrorResponse implements SerializableEntity {
 	private static final Logger LOGGER = Logger.getLogger(ErrorResponse.class.getName());
 
 	private final TimeInstant timeStamp;

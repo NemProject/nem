@@ -9,7 +9,7 @@ import org.nem.core.time.TimeInstant;
 /**
  * A NEM block. The harvester is an alias for the signer. The harvester proof is the signature.
  */
-public class Block extends VerifiableEntity {
+public final class Block extends VerifiableEntity {
 	private static final int BLOCK_VERSION = 1;
 
 	private final BlockHeight height;

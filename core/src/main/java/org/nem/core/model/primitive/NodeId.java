@@ -3,7 +3,7 @@ package org.nem.core.model.primitive;
 /**
  * Represents a node's id used in POI graph clustering.
  */
-public class NodeId extends AbstractPrimitive<NodeId, Integer> {
+public final class NodeId extends AbstractPrimitive<NodeId, Integer> {
 
 	/**
 	 * Creates a node id.

@@ -19,8 +19,13 @@ import org.nem.nis.test.NisCacheFactory;
 public abstract class AbstractBlockProcessorTest {
 	// if transaction execution is supported, transaction (4) and block (3) notifications will be raised separately
 	// if not, they will be raised together
-	private final int numExpectedTransactionNotifications = this.supportsTransactionExecution() ? 4 : 7;
-	private final int numExpectedBlockNotifications = this.supportsTransactionExecution() ? 3 : 7;
+	private int numExpectedTransactionNotifications() {
+		return this.supportsTransactionExecution() ? 4 : 7;
+	}
+
+	private int numExpectedBlockNotifications() {
+		return this.supportsTransactionExecution() ? 3 : 7;
+	}
 
 	// region abstract methods
 
@@ -46,7 +51,7 @@ public abstract class AbstractBlockProcessorTest {
 		this.processTransaction(context);
 
 		// Assert:
-		final ArgumentCaptor<Notification> notificationCaptor = context.captureNotifications(this.numExpectedTransactionNotifications);
+		final ArgumentCaptor<Notification> notificationCaptor = context.captureNotifications(this.numExpectedTransactionNotifications());
 
 		// check notifications
 		final List<Notification> values = notificationCaptor.getAllValues();
@@ -57,7 +62,7 @@ public abstract class AbstractBlockProcessorTest {
 			NotificationUtils.assertBalanceTransferNotification(values.get(0), context.account1, context.account2, Amount.fromNem(12));
 		} else {
 			// transaction notifications should be undone last
-			final int start = this.numExpectedTransactionNotifications - 4;
+			final int start = this.numExpectedTransactionNotifications() - 4;
 			NotificationUtils.assertBalanceCreditNotification(values.get(start), context.account1, Amount.fromNem(11));
 			NotificationUtils.assertBalanceDebitNotification(values.get(start + 1), context.account2, Amount.fromNem(2));
 			NotificationUtils.assertBalanceDebitNotification(values.get(start + 2), context.account1, Amount.fromNem(9));
@@ -75,13 +80,13 @@ public abstract class AbstractBlockProcessorTest {
 		this.processBlock(context);
 
 		// Assert:
-		final ArgumentCaptor<Notification> notificationCaptor = context.captureNotifications(this.numExpectedBlockNotifications);
+		final ArgumentCaptor<Notification> notificationCaptor = context.captureNotifications(this.numExpectedBlockNotifications());
 
 		// check notifications
 		final List<Notification> values = notificationCaptor.getAllValues();
 		if (NotificationTrigger.Execute == this.getTrigger()) {
 			// block harvest notifications should be executed second to last
-			final int start = this.numExpectedBlockNotifications - 2;
+			final int start = this.numExpectedBlockNotifications() - 2;
 			NotificationUtils.assertBlockHarvestNotification(values.get(start), context.block.getSigner(), Amount.fromNem(7));
 			NotificationUtils.assertBalanceCreditNotification(values.get(start - 1), context.block.getSigner(), Amount.fromNem(7));
 		} else {
@@ -100,11 +105,11 @@ public abstract class AbstractBlockProcessorTest {
 		this.processBlock(context);
 
 		// Assert:
-		final ArgumentCaptor<Notification> notificationCaptor = context.captureNotifications(this.numExpectedBlockNotifications);
+		final ArgumentCaptor<Notification> notificationCaptor = context.captureNotifications(this.numExpectedBlockNotifications());
 
 		// check notification
 		final Notification notification = this.getTransactionHashesNotification(notificationCaptor.getAllValues(),
-				this.numExpectedBlockNotifications);
+				this.numExpectedBlockNotifications());
 		NotificationUtils.assertTransactionHashesNotification(notification, context.transactionHashPairs);
 	}
 
@@ -118,7 +123,7 @@ public abstract class AbstractBlockProcessorTest {
 
 		// Assert:
 		final ArgumentCaptor<BlockNotificationContext> notificationContextCaptor = context
-				.captureNotificationContexts(this.numExpectedTransactionNotifications);
+				.captureNotificationContexts(this.numExpectedTransactionNotifications());
 
 		// check notification contexts
 		for (final BlockNotificationContext notificationContext : notificationContextCaptor.getAllValues()) {
@@ -137,7 +142,7 @@ public abstract class AbstractBlockProcessorTest {
 
 		// Assert:
 		final ArgumentCaptor<BlockNotificationContext> notificationContextCaptor = context
-				.captureNotificationContexts(this.numExpectedBlockNotifications);
+				.captureNotificationContexts(this.numExpectedBlockNotifications());
 
 		// check notification contexts
 		for (final BlockNotificationContext notificationContext : notificationContextCaptor.getAllValues()) {

@@ -11,7 +11,7 @@ import org.nem.core.utils.MustBe;
 /**
  * A transaction that creates a mosaic definition.
  */
-public class MosaicDefinitionCreationTransaction extends Transaction {
+public final class MosaicDefinitionCreationTransaction extends Transaction {
 	private final MosaicDefinition mosaicDefinition;
 	private final Account creationFeeSink;
 	private final Amount creationFee;

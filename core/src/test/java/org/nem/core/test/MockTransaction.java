@@ -11,7 +11,7 @@ import org.nem.core.time.TimeInstant;
 /**
  * A mock Transaction implementation.
  */
-public class MockTransaction extends Transaction {
+public final class MockTransaction extends Transaction {
 	private static final int TYPE = 124;
 	private static final int VERSION = 1;
 	public static final TimeInstant TIMESTAMP = new TimeInstant(1122448);
