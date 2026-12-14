@@ -31,7 +31,7 @@
         <!-- default for @{argLine}: JaCoCo's prepare-agent sets it during a lifecycle build, but direct plugin runs (mvn failsafe:integration-test, used by CI) never run JaCoCo; without this the literal '@{argLine}' reaches the JVM, it fails to start and failsafe reports 0 tests as success -->
         <argLine></argLine>
         <jetty.version>9.4.58.v20250814</jetty.version>
-        <spring.version>5.3.39</spring.version>
+        <spring.version>7.0.9</spring.version>
     </properties>
 
     <dependencyManagement>
