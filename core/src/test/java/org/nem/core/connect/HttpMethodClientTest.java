@@ -383,6 +383,20 @@ public class HttpMethodClientTest {
 		}
 
 		@Test
+		public void sendFailsFutureWithFatalPeerExceptionOnInvalidPort() {
+			// Arrange: a peer can advertise any port
+			final HttpMethodClient<Deserializer> client = createClient(GOOD_TIMEOUT);
+
+			// Act: send must not throw, so callers looping over peers still contact the others
+			final HttpMethodClient.AsyncToken<Deserializer> token = this.strategy.send(client, this.stringToUrl("http://localhost:70000/"),
+					DEFAULT_STRATEGY);
+
+			// Assert:
+			final ExecutionException ex = Assertions.assertThrows(ExecutionException.class, () -> token.getFuture().get());
+			MatcherAssert.assertThat(ex.getCause(), IsInstanceOf.instanceOf(FatalPeerException.class));
+		}
+
+		@Test
 		public void sendIsCancelledIfOperationTakesTooLong() {
 			Assertions.assertThrows(CancellationException.class, () -> {
 				// Arrange:

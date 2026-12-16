@@ -107,7 +107,17 @@ public class HttpMethodClient<T> implements Closeable {
 			final URI uri = url.toURI();
 
 			final HttpMethodClientFutureCallback callback = new HttpMethodClientFutureCallback();
-			final SimpleHttpRequest request = requestFactory.apply(uri);
+			final SimpleHttpRequest request;
+			try {
+				request = requestFactory.apply(uri);
+			} catch (final IllegalArgumentException e) {
+				// HttpClient 5 rejects an out-of-range port when building the request; fail only this request, as HttpClient 4 did,
+				// so callers looping over peers still contact the others
+				final FatalPeerException ex = new FatalPeerException(e);
+				return new AsyncToken<>(() -> {
+				}, CompletableFuture.failedFuture(ex));
+			}
+
 			request.setHeader("Accept", responseStrategy.getSupportedContentType());
 
 			final AbortableResponseConsumer responseConsumer = new AbortableResponseConsumer();
