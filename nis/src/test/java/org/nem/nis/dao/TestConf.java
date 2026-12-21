@@ -8,6 +8,7 @@ import org.flywaydb.core.Flyway;
 import org.hibernate.SessionFactory;
 import org.nem.core.model.Address;
 import org.nem.nis.cache.*;
+import org.nem.specific.deploy.appconfig.NisAppConfig;
 import org.springframework.context.annotation.*;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.orm.hibernate5.HibernateTransactionManager;
@@ -27,10 +28,7 @@ public class TestConf {
 
 	@Bean(initMethod = "migrate")
 	public Flyway flyway() {
-		final Flyway flyway = new Flyway();
-		flyway.setDataSource(this.dataSource());
-		flyway.setLocations("db/h2");
-		return flyway;
+		return Flyway.configure().dataSource(this.dataSource()).locations("db/h2").table(NisAppConfig.FLYWAY_HISTORY_TABLE).load();
 	}
 
 	@Bean
