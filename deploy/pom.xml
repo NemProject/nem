@@ -18,7 +18,7 @@
         <!-- default so @{argLine} resolves when JaCoCo's prepare-agent is skipped -->
         <argLine></argLine>
         <jetty.version>9.4.58.v20250814</jetty.version>
-        <spring.version>5.3.39</spring.version>
+        <spring.version>7.1.1</spring.version>
     </properties>
 
     <dependencies>
