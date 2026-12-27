@@ -4,5 +4,5 @@ set -ex
 
 # build core
 pushd ../core
- mvn install -DskipTests=true -B
+ mvn clean install -DskipTests=true -DskipITs -B
 popd
