@@ -10,7 +10,8 @@
 # the script converts those too, and NIS then uses the new <name>.mv.db.
 #
 # The import goes into a temporary database and the original file is only renamed at the end, to
-# <name>.mv.db.h2-1.4.200.bak (or <name>.h2.db.h2-1.4.200.bak), so an interrupted run leaves the original in place.
+# <name>.mv.db.h2-1.4.200.bak (or <name>.h2.db.h2-1.4.200.bak), so an interrupted run leaves the original in place
+# (a run that stops between the two final renames moves the original back; NIS refuses to start on a lone backup).
 # H2 1.4.200 appends to a file even when it only reads it, so the backup is a valid 1.4.200 database but not
 # byte-identical; delete it once NIS runs on the new file.
 
@@ -23,24 +24,40 @@ fi
 
 db="${1%.mv.db}"
 db="${db%.h2.db}"
+# H2 refuses relative paths that do not start with ./
+case "${db}" in
+	/*) ;;
+	*) db="${PWD}/${db}" ;;
+esac
 new_file="${db}.mv.db"
 page_file="${db}.h2.db"
 tmp_db="${db}.h2-migration-new"
 dump_file="${db}.h2-migration.sql.zip"
 history_file="${db}.h2-migration-history.sql"
 
-package_dir="$(cd "$(dirname "$0")" && pwd)"
+package_dir="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 old_jar="${package_dir}/migration/h2-1.4.200.jar"
 new_jar="$(ls "${package_dir}"/libs/h2-2.*.jar 2>/dev/null | head -n 1 || true)"
+
+# H2 1.4.200 writes ',format:1,' into the .mv.db header (H2 2.x writes format:3)
+is_h2_1_mv_db() {
+	head -c 200 "$1" | grep -qF -e ',format:1,'
+}
 
 # a backup means a previous run got as far as renaming the original
 for backup in "${new_file}.h2-1.4.200.bak" "${page_file}.h2-1.4.200.bak"; do
 	if [ -e "${backup}" ]; then
-		if [ -e "${new_file}" ]; then
+		original="${backup%.h2-1.4.200.bak}"
+		if [ -e "${new_file}" ] && is_h2_1_mv_db "${new_file}"; then
+			echo "found ${backup} next to ${new_file}, which is still an H2 1.4.200 database (rolled back?);"
+			echo "the backup is stale: move it away and run again"
+		elif [ -e "${new_file}" ]; then
 			echo "found ${backup}: ${new_file} is already migrated; delete the backup once NIS runs on it"
+		elif [ -e "${original}" ]; then
+			echo "found both ${backup} and ${original}; move away the one that is not the current database and run again"
 		else
 			echo "found ${backup} but no ${new_file}: a previous run stopped while renaming files;"
-			echo "put the original back with: mv \"${backup}\" \"${backup%.h2-1.4.200.bak}\" and run again"
+			echo "put the original back with: mv \"${backup}\" \"${original}\" and run again"
 		fi
 		exit 1
 	fi
@@ -53,7 +70,13 @@ remove_scratch_files() {
 remove_scratch_files
 
 if [ -e "${new_file}" ] && [ -e "${page_file}" ]; then
-	echo "found both ${new_file} and ${page_file}; move away the one that is not the current database and run again"
+	echo "found both ${new_file} and ${page_file}:"
+	if is_h2_1_mv_db "${new_file}"; then
+		echo "NIS 0.6.102 (H2 1.4.200) uses ${new_file}, so ${page_file} is stale; move it away and run again"
+	else
+		echo "${new_file} was written by H2 2.x (e.g. an empty file created by opening the database with H2 2.x before converting it);"
+		echo "if NIS has not run on it, move it away and run again to convert ${page_file}"
+	fi
 	exit 1
 fi
 
@@ -71,10 +94,16 @@ if [ ! -f "${db_file}" ]; then
 	exit 1
 fi
 
+# the script renames and creates files next to the link, which would move the database onto the link's volume
+if [ -L "${db_file}" ]; then
+	echo "${db_file} is a symbolic link; pass the path of the file it points to without the extension, or link the directory instead"
+	exit 1
+fi
+
 # the new database is created by the user running this script, so another user (e.g. root via sudo) would leave NIS unable to open it
 if [ ! -O "${db_file}" ]; then
 	echo "${db_file} is owned by another user; run this script as the user that runs NIS, e.g. sudo -u <owner> $0 ${db}"
-	echo "(with Docker, add --user <owner uid> to the docker run command)"
+	echo "(with Docker, add --user <owner uid> and mount the data outside /home/nem, e.g. -v <data dir>:/data)"
 	exit 1
 fi
 
@@ -99,7 +128,15 @@ query_height() {
 	echo "${height}"
 }
 
-trap remove_scratch_files EXIT
+# put the original back if the run stops after renaming it but before the new database is in place
+restore_original() {
+	if [ -e "${backup_file}" ] && [ ! -e "${new_file}" ]; then
+		mv "${backup_file}" "${db_file}"
+		echo " [!] stopped before the new database was in place; ${db_file} is unchanged" >&2
+	fi
+}
+
+trap 'restore_original; remove_scratch_files' EXIT
 
 echo " [+] reading chain height with H2 1.4.200"
 old_height="$(query_height "${old_jar}" "${db}")"

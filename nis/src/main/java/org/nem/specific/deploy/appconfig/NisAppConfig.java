@@ -1,6 +1,7 @@
 package org.nem.specific.deploy.appconfig;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.function.*;
 import javax.sql.DataSource;
@@ -107,19 +108,56 @@ public class NisAppConfig {
 	}
 
 	/**
-	 * Fails when the database is still a .h2.db file (created before NIS 0.6.98), which H2 2.x ignores: it would create an empty .mv.db
-	 * next to it and NIS would resync from the nemesis block.
+	 * Fails when the database was not converted to H2 2.x: the .mv.db was written by H2 1.4.200 (NIS 0.6.102 and earlier), there is a
+	 * .h2.db file (created before NIS 0.6.98) that H2 2.x ignores, or there is only a backup that migrate-h2.sh made of the original before
+	 * it stopped. In the last two cases H2 2.x would use an empty .mv.db and NIS would resync from the nemesis block.
 	 *
 	 * @param jdbcUrl The H2 JDBC url.
 	 */
 	static void checkDatabaseIsConverted(final String jdbcUrl) {
-		// jdbc:h2:<database path>;<settings>
-		final String databasePath = jdbcUrl.substring("jdbc:h2:".length()).split(";", 2)[0];
-		if (new File(databasePath + ".h2.db").exists() && !new File(databasePath + ".mv.db").exists()) {
-			throw new IllegalStateException(String.format(
-					"%s.h2.db was written by NIS 0.6.102 or earlier and H2 2.x cannot open it; convert it with migrate-h2.sh before starting NIS",
-					databasePath));
+		// jdbc:h2:[file:]<database path>;<settings>, where H2 replaces a leading ~ with the home directory
+		String databasePath = jdbcUrl.substring("jdbc:h2:".length()).split(";", 2)[0];
+		if (databasePath.startsWith("file:")) {
+			databasePath = databasePath.substring("file:".length());
 		}
+
+		if (databasePath.startsWith("~")) {
+			databasePath = System.getProperty("user.home") + databasePath.substring(1);
+		}
+
+		final File mvDbFile = new File(databasePath + ".mv.db");
+		if (mvDbFile.exists() && isWrittenByH2Version1(mvDbFile)) {
+			throw createNotConvertedException(mvDbFile);
+		}
+
+		final File h2DbFile = new File(databasePath + ".h2.db");
+		if (h2DbFile.exists()) {
+			throw createNotConvertedException(h2DbFile);
+		}
+
+		if (!mvDbFile.exists()) {
+			for (final String extension : Arrays.asList(".mv.db.h2-1.4.200.bak", ".h2.db.h2-1.4.200.bak")) {
+				final File backupFile = new File(databasePath + extension);
+				if (backupFile.exists()) {
+					throw createNotConvertedException(backupFile);
+				}
+			}
+		}
+	}
+
+	private static boolean isWrittenByH2Version1(final File mvDbFile) {
+		// the file starts with a header like H:2,block:7,blockSize:1000,chunk:9,created:18a2bd65dcf,format:1,...; H2 2.x writes format:3
+		try (InputStream stream = new FileInputStream(mvDbFile)) {
+			return new String(stream.readNBytes(200), StandardCharsets.ISO_8859_1).contains(",format:1,");
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static IllegalStateException createNotConvertedException(final File file) {
+		return new IllegalStateException(String.format(
+				"found %s from NIS 0.6.102 or earlier, which H2 2.x cannot use; convert the database with migrate-h2.sh (or use the H2 2.x database published with the release) before starting NIS",
+				file));
 	}
 
 	@Bean(initMethod = "migrate")
