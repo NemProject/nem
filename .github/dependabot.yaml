@@ -61,6 +61,9 @@ updates:
     labels: [nis]
     commit-message:
       prefix: '[dependency]'
+    ignore:
+      # H2 stays at the newest version the Flyway release is verified with (see nis/pom.xml); bump it together with Flyway
+      - dependency-name: com.h2database:h2
     groups:
       nis-dependencies:
         patterns:

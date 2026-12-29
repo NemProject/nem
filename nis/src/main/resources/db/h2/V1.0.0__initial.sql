@@ -50,7 +50,7 @@ CREATE SEQUENCE transaction_id_seq;
 CREATE TABLE IF NOT EXISTS `transfers` (
   `blockId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,
@@ -91,7 +91,7 @@ ALTER TABLE transfers ADD
 CREATE TABLE IF NOT EXISTS `importancetransfers` (
   `blockId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,
@@ -129,7 +129,7 @@ ALTER TABLE public.importancetransfers ADD
 CREATE TABLE IF NOT EXISTS `multisigsignermodifications` (
   `blockId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,
@@ -179,7 +179,7 @@ ALTER TABLE public.multisigmodifications ADD
 CREATE TABLE IF NOT EXISTS `multisigtransactions` (
   `blockId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,
@@ -224,7 +224,7 @@ ALTER TABLE public.multisigtransactions ADD
 CREATE TABLE IF NOT EXISTS `multisigsignatures` (
   `multisigTransactionId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,

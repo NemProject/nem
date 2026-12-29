@@ -15,7 +15,7 @@ ALTER TABLE public.namespaces ADD
 CREATE TABLE IF NOT EXISTS `namespaceprovisions` (
   `blockId` BIGINT NOT NULL,
 
-  `id` BIGINT NOT NULL DEFAULT transaction_id_seq.nextval,
+  `id` BIGINT NOT NULL DEFAULT NEXT VALUE FOR transaction_id_seq,
   `transferHash` VARBINARY(34) NOT NULL,
 
   `version` INT NOT NULL,

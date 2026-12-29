@@ -246,14 +246,14 @@ public class MosaicDefinitionRetrieverTest {
 	}
 
 	private static String createMosaicPropertiesSQLStatement(final long mosaicId, final String name, final String value) {
-		return String.format("Insert into mosaicProperties (mosaicDefinitionId, name, value) values(%d, '%s', '%s')", mosaicId, name,
+		return String.format("Insert into mosaicProperties (mosaicDefinitionId, name, \"VALUE\") values(%d, '%s', '%s')", mosaicId, name,
 				value);
 	}
 
 	private void createAccounts(final int count) {
 		for (int i = 0; i < count; i++) {
 			final Address address = Utils.generateRandomAddressWithPublicKey();
-			final String statement = String.format("Insert into accounts (printableKey, publicKey) values('%s', '%s')", address.toString(),
+			final String statement = String.format("Insert into accounts (printableKey, publicKey) values('%s', X'%s')", address.toString(),
 					address.getPublicKey().toString());
 			this.session.createNativeQuery(statement).executeUpdate();
 		}
