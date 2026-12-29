@@ -150,5 +150,37 @@ public class CommonStarterTest {
 				IsEqual.equalTo(String.format("NIS %s failed to start%n", CommonStarter.META_DATA.getVersion())));
 	}
 
+	@Test
+	public void stopServersOnShutdownStopsServerThatIsStarting() throws Exception {
+		// Arrange: shutdown begins while the server is starting
+		final CommonStarter starter = new CommonStarter();
+		final Server server = Mockito.mock(Server.class);
+		Mockito.doAnswer(invocation -> {
+			starter.stopServersOnShutdown(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+			return null;
+		}).when(server).start();
+
+		// Act:
+		starter.start(server);
+
+		// Assert:
+		Mockito.verify(server, Mockito.times(1)).stop();
+	}
+
+	@Test
+	public void startDoesNotStartServerAfterShutdownBegins() throws Exception {
+		// Arrange:
+		final CommonStarter starter = new CommonStarter();
+		starter.stopServersOnShutdown(new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8));
+		final Server server = Mockito.mock(Server.class);
+
+		// Act:
+		final IllegalStateException ex = Assert.assertThrows(IllegalStateException.class, () -> starter.start(server));
+
+		// Assert:
+		MatcherAssert.assertThat(ex.getMessage(), IsEqual.equalTo("shutdown has begun"));
+		Mockito.verify(server, Mockito.never()).start();
+	}
+
 	// endregion
 }

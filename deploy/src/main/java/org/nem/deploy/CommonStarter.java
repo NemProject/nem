@@ -46,6 +46,9 @@ public class CommonStarter {
 	private final Collection<Server> servers = new CopyOnWriteArrayList<>();
 	private volatile boolean bootFailed;
 
+	// guarded by servers; once shutdown begins no server is started, so that the shutdown hook stops every server
+	private boolean shuttingDown;
+
 	static {
 		// initialize logging before anything is logged; otherwise not all
 		// settings will take effect
@@ -120,6 +123,10 @@ public class CommonStarter {
 	 * @param stream The stream to report the outcome to.
 	 */
 	void stopServersOnShutdown(final PrintStream stream) {
+		synchronized (this.servers) {
+			this.shuttingDown = true;
+		}
+
 		final String name = String.format("%s %s", SERVER_NAME, META_DATA.getVersion());
 		boolean stoppedCleanly = true;
 		for (final Server server : this.servers) {
@@ -180,8 +187,16 @@ public class CommonStarter {
 	}
 
 	void start(final Server server) throws Exception {
+		synchronized (this.servers) {
+			if (this.shuttingDown) {
+				throw new IllegalStateException("shutdown has begun");
+			}
+
+			// added before it starts, so that a shutdown during its start also stops it (Jetty's stop waits for the start)
+			this.servers.add(server);
+		}
+
 		server.start();
 		LOGGER.info(String.format("%s is ready to serve. URL is \"%s\".", CommonStarter.META_DATA.getAppName(), server.getURI()));
-		this.servers.add(server);
 	}
 }
