@@ -1,16 +1,20 @@
 package org.nem.deploy;
 
-import java.io.*;
-import javax.servlet.*;
-import javax.servlet.http.*;
+import jakarta.servlet.http.*;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.*;
+import java.util.List;
+import java.util.function.Consumer;
 import net.minidev.json.*;
+import org.eclipse.jetty.ee11.servlet.*;
 import org.eclipse.jetty.server.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.junit.*;
 import org.mockito.Mockito;
 import org.nem.core.connect.ErrorResponse;
-import org.nem.core.serialization.*;
+import org.nem.core.serialization.JsonDeserializer;
 import org.nem.core.time.*;
 
 public class JsonErrorHandlerTest {
@@ -18,185 +22,102 @@ public class JsonErrorHandlerTest {
 
 	@Test
 	public void nothingIsWrittenIfHttpMethodIsUnsupported() throws Exception {
-		// Arrange:
-		final TestContext context = new TestContext("DELETE");
-
 		// Act:
-		context.handle();
+		final HttpResponse<String> response = send("DELETE", handler -> {
+		});
 
 		// Assert:
-		Mockito.verify(context.getBaseRequest()).setHandled(true);
-		Mockito.verify(context.getResponse(), Mockito.never()).getOutputStream();
+		MatcherAssert.assertThat(response.statusCode(), IsEqual.equalTo(400));
+		MatcherAssert.assertThat(response.body(), IsEqual.equalTo(""));
+		MatcherAssert.assertThat(response.headers().firstValue("Content-Type").isPresent(), IsEqual.equalTo(false));
 	}
 
 	@Test
 	public void responseHeadersAreWrittenCorrectlyWhenCacheControlIsSpecified() throws Exception {
-		// Arrange:
-		final TestContext context = new TestContext("GET");
-		context.getErrorHandler().setCacheControl("foo");
-
 		// Act:
-		context.handle();
+		final HttpResponse<String> response = send("GET", handler -> handler.setCacheControl("foo"));
 
 		// Assert:
-		Mockito.verify(context.getBaseRequest()).setHandled(true);
-		Mockito.verify(context.getResponse()).setContentType("application/json");
-		Mockito.verify(context.getResponse()).setHeader("Cache-Control", "foo");
+		MatcherAssert.assertThat(response.headers().firstValue("Content-Type").orElse(null), IsEqual.equalTo("application/json"));
+		MatcherAssert.assertThat(response.headers().allValues("Cache-Control"), IsEqual.equalTo(List.of("foo")));
 	}
 
 	@Test
 	public void responseHeadersAreWrittenCorrectlyWhenCacheControlIsNotSpecified() throws Exception {
-		// Arrange:
-		final TestContext context = new TestContext("GET");
-		context.getErrorHandler().setCacheControl(null);
-
 		// Act:
-		context.handle();
+		final HttpResponse<String> response = send("GET", handler -> handler.setCacheControl(null));
 
 		// Assert:
-		Mockito.verify(context.getBaseRequest()).setHandled(true);
-		Mockito.verify(context.getResponse()).setContentType("application/json");
-		Mockito.verify(context.getResponse(), Mockito.never()).setHeader(Mockito.anyString(), Mockito.anyString());
+		MatcherAssert.assertThat(response.headers().firstValue("Content-Type").orElse(null), IsEqual.equalTo("application/json"));
+		MatcherAssert.assertThat(response.headers().firstValue("Cache-Control").isPresent(), IsEqual.equalTo(false));
 	}
 
 	@Test
 	public void responseContentLengthIsWrittenCorrectly() throws Exception {
-		// Arrange:
-		final TestContext context = new TestContext("GET");
-
 		// Act:
-		context.handle();
+		final HttpResponse<String> response = send("GET", handler -> {
+		});
 
 		// Assert:
-		Mockito.verify(context.getResponse()).setContentLength(context.getOutputStreamContent().length());
+		MatcherAssert.assertThat(response.headers().firstValue("Content-Length").orElse(null),
+				IsEqual.equalTo(String.valueOf(response.body().length())));
 	}
 
 	@Test
 	public void jsonBodyEndsWithTerminatingNewLine() throws Exception {
-		// Arrange:
-		final TestContext context = new TestContext("GET");
-
 		// Act:
-		context.handle();
+		final HttpResponse<String> response = send("GET", handler -> {
+		});
 
 		// Assert:
-		MatcherAssert.assertThat(context.getOutputStreamContent().endsWith("\r\n"), IsEqual.equalTo(true));
+		MatcherAssert.assertThat(response.body().endsWith("\r\n"), IsEqual.equalTo(true));
 	}
 
 	@Test
-	public void jsonBodyIsCorrectWhenReasonIsProvided() throws Exception {
-		// Arrange:
-		final Response mockResponse = Mockito.mock(Response.class);
-		Mockito.when(mockResponse.getReason()).thenReturn("badness");
-
-		final TestContext context = new TestContext("GET", mockResponse);
-		Mockito.when(context.getResponse().getStatus()).thenReturn(123);
-
+	public void jsonBodyIsCorrect() throws Exception {
 		// Act:
-		context.handle();
-		final ErrorResponse response = context.getErrorResponse();
+		final HttpResponse<String> response = send("GET", handler -> {
+		});
+		final ErrorResponse errorResponse = new ErrorResponse(new JsonDeserializer((JSONObject) JSONValue.parse(response.body()), null));
 
-		// Assert:
-		MatcherAssert.assertThat(response.getTimeStamp(), IsEqual.equalTo(CURRENT_TIME));
-		MatcherAssert.assertThat(response.getStatus(), IsEqual.equalTo(123));
-		MatcherAssert.assertThat(response.getMessage(), IsEqual.equalTo("badness"));
+		// Assert: the message passed to sendError is not returned
+		MatcherAssert.assertThat(errorResponse.getTimeStamp(), IsEqual.equalTo(CURRENT_TIME));
+		MatcherAssert.assertThat(errorResponse.getStatus(), IsEqual.equalTo(400));
+		MatcherAssert.assertThat(errorResponse.getError(), IsEqual.equalTo("Bad Request"));
+		MatcherAssert.assertThat(errorResponse.getMessage(), IsNull.nullValue());
 	}
 
-	@Test
-	public void jsonBodyIsCorrectWhenReasonIsNotProvided() throws Exception {
-		// Arrange:
-		final TestContext context = new TestContext("GET");
-		Mockito.when(context.getResponse().getStatus()).thenReturn(123);
+	private static HttpResponse<String> send(final String method, final Consumer<JsonErrorHandler> configureHandler) throws Exception {
+		final TimeProvider timeProvider = Mockito.mock(TimeProvider.class);
+		Mockito.when(timeProvider.getCurrentTime()).thenReturn(CURRENT_TIME);
+		final JsonErrorHandler handler = new JsonErrorHandler(timeProvider);
+		configureHandler.accept(handler);
 
-		// Act:
-		context.handle();
-		final ErrorResponse response = context.getErrorResponse();
+		final Server server = new Server();
+		final ServerConnector connector = new ServerConnector(server);
+		connector.setPort(0);
+		server.addConnector(connector);
 
-		// Assert:
-		MatcherAssert.assertThat(response.getTimeStamp(), IsEqual.equalTo(CURRENT_TIME));
-		MatcherAssert.assertThat(response.getStatus(), IsEqual.equalTo(123));
-		MatcherAssert.assertThat(response.getMessage(), IsNull.nullValue());
+		final ServletContextHandler context = new ServletContextHandler();
+		context.addServlet(new ServletHolder(new BadRequestServlet()), "/*");
+		context.setErrorHandler(handler);
+		server.setHandler(context);
+		server.start();
+		try {
+			final URI uri = URI.create(String.format("http://127.0.0.1:%d/", connector.getLocalPort()));
+			final HttpRequest request = HttpRequest.newBuilder(uri).method(method, HttpRequest.BodyPublishers.noBody()).build();
+			return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+		} finally {
+			server.stop();
+		}
 	}
 
-	// region MockServletOutputStream
-
-	private static class MockServletOutputStream extends ServletOutputStream {
-
-		private final ByteArrayOutputStream stream = new ByteArrayOutputStream();
+	private static class BadRequestServlet extends HttpServlet {
+		private static final long serialVersionUID = 1L;
 
 		@Override
-		public void write(final int i) throws IOException {
-			this.stream.write(i);
-		}
-
-		@Override
-		public boolean isReady() {
-			return false;
-		}
-
-		@Override
-		public void setWriteListener(final WriteListener writeListener) {
-		}
-
-		public String getContent() {
-			return this.stream.toString();
+		protected void service(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
+			response.sendError(400, "bad things");
 		}
 	}
-
-	// endregion
-
-	// region TestContext
-
-	private static class TestContext {
-		private final TimeProvider timeProvider = Mockito.mock(TimeProvider.class);
-		private final JsonErrorHandler handler = new JsonErrorHandler(this.timeProvider);
-		private final Request mockBaseRequest = Mockito.mock(Request.class);
-		private final HttpServletRequest mockRequest = Mockito.mock(HttpServletRequest.class);
-		private final MockServletOutputStream outputStream = new MockServletOutputStream();
-		private final HttpServletResponse mockResponse;
-
-		public TestContext(final String httpMethod) throws IOException {
-			this(httpMethod, Mockito.mock(HttpServletResponse.class));
-		}
-
-		public TestContext(final String httpMethod, final HttpServletResponse response) throws IOException {
-			Mockito.when(this.timeProvider.getCurrentTime()).thenReturn(CURRENT_TIME);
-
-			this.mockResponse = response;
-			Mockito.when(this.getRequest().getMethod()).thenReturn(httpMethod);
-			Mockito.when(this.getResponse().getOutputStream()).thenReturn(this.outputStream);
-		}
-
-		public void handle() throws IOException {
-			this.handler.handle("target", this.mockBaseRequest, this.mockRequest, this.mockResponse);
-		}
-
-		public JsonErrorHandler getErrorHandler() {
-			return this.handler;
-		}
-
-		public Request getBaseRequest() {
-			return this.mockBaseRequest;
-		}
-
-		public HttpServletRequest getRequest() {
-			return this.mockRequest;
-		}
-
-		public HttpServletResponse getResponse() {
-			return this.mockResponse;
-		}
-
-		public String getOutputStreamContent() {
-			return this.outputStream.getContent();
-		}
-
-		public ErrorResponse getErrorResponse() {
-			final String jsonString = this.outputStream.getContent();
-			final Deserializer deserializer = new JsonDeserializer((JSONObject) JSONValue.parse(jsonString), null);
-			return new ErrorResponse(deserializer);
-		}
-	}
-
-	// endregion
 }

@@ -80,4 +80,16 @@ public class TransferRetrieverTest extends TransactionRetrieverTest {
 	}
 
 	// endregion
+
+	@Test
+	public void incomingQueryFiltersAndSortsOnRecipientId() {
+		// Assert:
+		this.assertQueryFiltersAndSortsOnColumn(ReadOnlyTransferDao.TransferType.INCOMING, "recipientId");
+	}
+
+	@Test
+	public void outgoingQueryFiltersAndSortsOnSenderId() {
+		// Assert:
+		this.assertQueryFiltersAndSortsOnColumn(ReadOnlyTransferDao.TransferType.OUTGOING, "senderId");
+	}
 }

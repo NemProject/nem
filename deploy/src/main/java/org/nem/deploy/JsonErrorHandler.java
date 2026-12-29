@@ -1,11 +1,12 @@
 package org.nem.deploy;
 
 import java.io.*;
-import javax.servlet.http.*;
-import org.eclipse.jetty.http.*;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import org.eclipse.jetty.ee11.servlet.ErrorHandler;
+import org.eclipse.jetty.http.MimeTypes;
 import org.eclipse.jetty.server.*;
-import org.eclipse.jetty.server.handler.ErrorHandler;
-import org.eclipse.jetty.util.ByteArrayISO8859Writer;
+import org.eclipse.jetty.util.Callback;
 import org.nem.core.connect.ErrorResponse;
 import org.nem.core.serialization.JsonSerializer;
 import org.nem.core.time.TimeProvider;
@@ -28,37 +29,19 @@ public class JsonErrorHandler extends ErrorHandler {
 	}
 
 	@Override
-	public void handle(final String target, final Request baseRequest, final HttpServletRequest request, final HttpServletResponse response)
-			throws IOException {
-		// note: handle needs to be overridden instead of something more specific like handleErrorPage
-		// because we need to set the content type to application/json and this is the only way to do that.
-		// the rest of the implementation comes from the reflected base class.
-
-		final String method = request.getMethod();
-		if (!HttpMethod.GET.is(method) && !HttpMethod.POST.is(method) && !HttpMethod.HEAD.is(method)) {
-			baseRequest.setHandled(true);
-			return;
-		}
-
-		baseRequest.setHandled(true);
-		response.setContentType(MimeTypes.Type.APPLICATION_JSON.asString());
-		if (null != this.getCacheControl()) {
-			response.setHeader(HttpHeader.CACHE_CONTROL.asString(), this.getCacheControl());
-		}
-
-		try (final ByteArrayISO8859Writer writer = new ByteArrayISO8859Writer(4096)) {
-			final String reason = (response instanceof Response) ? ((Response) response).getReason() : null;
-			this.handleErrorPage(request, writer, response.getStatus(), reason);
-			writer.flush();
-			response.setContentLength(writer.size());
-			writer.writeTo(response.getOutputStream());
-		}
+	protected void generateResponse(final Request request, final Response response, final int code, final String message,
+			final Throwable cause, final Callback callback) throws IOException {
+		// always respond with JSON, whatever the Accept and Accept-Charset headers ask for
+		// (the base class picks a format from those headers, and writes nothing when none of them matches)
+		this.generateAcceptableResponse(request, response, callback, MimeTypes.Type.APPLICATION_JSON.asString(),
+				List.of(StandardCharsets.UTF_8), code, message, cause);
 	}
 
 	@Override
-	public void handleErrorPage(final HttpServletRequest request, final Writer writer, final int code, final String message)
-			throws IOException {
-		final ErrorResponse response = new ErrorResponse(this.timeProvider.getCurrentTime(), message, code);
+	protected void writeErrorJson(final Request request, final PrintWriter writer, final int code, final String message,
+			final Throwable cause) {
+		// the message is always null: Jetty 9.4 never set the response reason that this handler used to read
+		final ErrorResponse response = new ErrorResponse(this.timeProvider.getCurrentTime(), (String) null, code);
 		final String jsonString = JsonSerializer.serializeToJson(response).toJSONString();
 		writer.write(jsonString + "\r\n");
 	}

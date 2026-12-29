@@ -19,8 +19,8 @@ public class NisConfigurationTest {
 			"nem.webContext", "nem.apiContext", "nem.homePath", "nem.maxThreads");
 
 	private static final List<String> OPTIONAL_PROPERTY_NAMES = Arrays.asList("nem.folder", "nem.protocol", "nem.host", "nem.websocketPort",
-			"nem.shutdownPath", "nem.useDosFilter", "nem.nonAuditedApiPaths", "nem.network", "nis.shouldAutoBoot", "nis.bootName",
-			"nis.bootKey", "nis.shouldAutoHarvestOnBoot", "nis.additionalHarvesterPrivateKeys", "nis.nodeLimit", "nis.timeSyncNodeLimit",
+			"nem.useDosFilter", "nem.nonAuditedApiPaths", "nem.network", "nis.shouldAutoBoot", "nis.bootName", "nis.bootKey",
+			"nis.shouldAutoHarvestOnBoot", "nis.additionalHarvesterPrivateKeys", "nis.nodeLimit", "nis.timeSyncNodeLimit",
 			"nis.useBinaryTransport", "nis.useNetworkTime", "nis.ignoreFees", "nis.ipDetectionMode", "nis.unlockedLimit",
 			"nis.maxTransactions", "nis.maxTransactionsPerBlock", "nis.blockGenerationTargetTime", "nis.blockChainRewriteLimit",
 			"nis.transactionHashRetentionTime", "nis.additionalLocalIps", "nis.optionalFeatures", "nis.blockChainFeatures",
@@ -404,7 +404,6 @@ public class NisConfigurationTest {
 		properties.setProperty("nem.webContext", "/web");
 		properties.setProperty("nem.apiContext", "/api");
 		properties.setProperty("nem.homePath", "/home");
-		properties.setProperty("nem.shutdownPath", "/shutdown");
 		properties.setProperty("nem.useDosFilter", "true");
 		return properties;
 	}

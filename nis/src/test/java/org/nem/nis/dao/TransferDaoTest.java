@@ -26,7 +26,10 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @ContextConfiguration(classes = TestConf.class)
 @RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("rawtypes")
+// JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@SuppressWarnings({
+		"deprecation", "rawtypes"
+})
 public class TransferDaoTest {
 	private static final int USE_HASH = 1;
 	private static final int USE_ID = 2;

@@ -1,12 +1,11 @@
 package org.nem.nis.dbmodel;
 
+import jakarta.persistence.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.util.*;
 import java.util.stream.Collectors;
-import javax.persistence.*;
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.Table;
-import org.hibernate.annotations.*;
 
 /**
  * It is unfortunate that we couldn't use "table per subclass", which would allow this class to have a single transferId field that could be
@@ -32,7 +31,6 @@ public class DbMultisigTransaction extends AbstractBlockTransfer<DbMultisigTrans
 	private DbMultisigAggregateModificationTransaction multisigAggregateModificationTransaction;
 
 	@OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY, mappedBy = "multisigTransaction", orphanRemoval = true)
-	@LazyCollection(LazyCollectionOption.TRUE)
 	private Set<DbMultisigSignatureTransaction> multisigSignatureTransactions;
 
 	@OneToOne(optional = true, cascade = CascadeType.ALL, fetch = FetchType.EAGER, orphanRemoval = true)

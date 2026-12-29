@@ -1,8 +1,8 @@
 package org.nem.nis.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collection;
 import java.util.stream.Collectors;
-import javax.servlet.http.HttpServletRequest;
 import org.hamcrest.MatcherAssert;
 import org.junit.*;
 import org.mockito.Mockito;
@@ -32,6 +32,16 @@ public class BinderControllerAdviceTest {
 	public void addBindersAddsNoValidatorsForOtherTargets() {
 		// Act:
 		final Collection<Class<?>> validatorClasses = getValidatorClassesForTarget(new KeyPair().getPublicKey());
+
+		// Assert:
+		final Class<?>[] expectedValidatorClasses = new Class<?>[]{};
+		MatcherAssert.assertThat(validatorClasses, IsEquivalent.equivalentTo(expectedValidatorClasses));
+	}
+
+	@Test
+	public void addBindersAddsNoValidatorsWhenTargetIsNotYetCreated() {
+		// Act: Spring 6.1+ initializes the binder of a constructor-bound argument before creating the target
+		final Collection<Class<?>> validatorClasses = getValidatorClassesForTarget(null);
 
 		// Assert:
 		final Class<?>[] expectedValidatorClasses = new Class<?>[]{};

@@ -1,7 +1,6 @@
 package org.nem.nis.dbmodel;
 
-import javax.persistence.*;
-import org.hibernate.annotations.Cascade;
+import jakarta.persistence.*;
 
 /**
  * Importance transfer db entity <br>
@@ -11,7 +10,6 @@ import org.hibernate.annotations.Cascade;
 @Table(name = "importancetransfers")
 public class DbImportanceTransferTransaction extends AbstractBlockTransfer<DbImportanceTransferTransaction> {
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "remoteId")
 	private DbAccount remote;
 

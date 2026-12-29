@@ -6,7 +6,6 @@ import org.hibernate.query.Query;
 import org.nem.core.model.mosaic.MosaicId;
 import org.nem.core.model.namespace.NamespaceId;
 import org.nem.core.utils.MustBe;
-import org.nem.nis.dao.HibernateUtils;
 import org.nem.nis.dbmodel.DbMosaicDefinition;
 
 /**
@@ -25,12 +24,11 @@ public class MosaicDefinitionRetriever {
 		MustBe.notNull(mosaicId, "mosaic id");
 		final String queryString = "SELECT m.* FROM mosaicDefinitions m "
 				+ "WHERE namespaceId = :namespaceId AND NAME = :name ORDER BY id DESC LIMIT 1";
-		final Query<?> query = session.createNativeQuery(queryString) // preserve-newline
-				.addEntity(DbMosaicDefinition.class) // preserve-newline
+		final Query<DbMosaicDefinition> query = session.createNativeQuery(queryString, DbMosaicDefinition.class) // preserve-newline
 				.setParameter("namespaceId", mosaicId.getNamespaceId().toString()) // preserve-newline
 				.setParameter("name", mosaicId.getName());
 
-		return (DbMosaicDefinition) query.uniqueResult();
+		return query.uniqueResult();
 	}
 
 	/**
@@ -93,8 +91,7 @@ public class MosaicDefinitionRetriever {
 		}
 
 		queryString += "ORDER BY id DESC LIMIT :limit";
-		Query<?> query = session.createNativeQuery(queryString) // preserve-newline
-				.addEntity(DbMosaicDefinition.class) // preserve-newline
+		Query<DbMosaicDefinition> query = session.createNativeQuery(queryString, DbMosaicDefinition.class) // preserve-newline
 				.setParameter("maxId", maxId) // preserve-newline
 				.setParameter("limit", limit);
 
@@ -102,6 +99,6 @@ public class MosaicDefinitionRetriever {
 			query = query.setParameter("namespaceId", namespaceId.toString());
 		}
 
-		return HibernateUtils.listAndCast(query);
+		return query.list();
 	}
 }

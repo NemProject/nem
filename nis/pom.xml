@@ -26,20 +26,20 @@
         <nemCodeBase>http://bob.nem.ninja/</nemCodeBase>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <mockito.version>5.25.0</mockito.version>
-        <!-- keep equal to the byte-buddy version mockito-core ${mockito.version} declares; see dependencyManagement -->
+        <!-- keep at the newer of the byte-buddy versions mockito-core and hibernate-core declare; see dependencyManagement -->
         <byte-buddy.version>1.18.17</byte-buddy.version>
         <!-- default for @{argLine}: JaCoCo's prepare-agent sets it during a lifecycle build, but direct plugin runs (mvn failsafe:integration-test, used by CI) never run JaCoCo; without this the literal '@{argLine}' reaches the JVM, it fails to start and failsafe reports 0 tests as success -->
         <argLine></argLine>
-        <jetty.version>9.4.58.v20250814</jetty.version>
-        <spring.version>5.3.39</spring.version>
+        <jetty.version>12.1.14</jetty.version>
+        <spring.version>7.0.10</spring.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <!-- hibernate-core 5.6 declares byte-buddy 1.12.x, which cannot read Java 21 class files and would win over
-                 Mockito's newer version on the test classpath. The pin also picks the byte-buddy that ships in the node
-                 (nis/target/libs) and backs Hibernate's runtime proxies, so bump ${byte-buddy.version} together with
-                 ${mockito.version} (check with: mvn -pl nis dependency:tree -Dincludes=net.bytebuddy) -->
+            <!-- mockito-core and hibernate-core declare different byte-buddy versions, and the older one would otherwise win
+                 on the test classpath. The pin also picks the byte-buddy that ships in the node (nis/target/libs) and backs
+                 Hibernate's runtime proxies, so bump ${byte-buddy.version} together with ${mockito.version} and hibernate-core
+                 (check with: mvn -pl nis dependency:tree -Dincludes=net.bytebuddy -Dverbose) -->
             <dependency>
                 <groupId>net.bytebuddy</groupId>
                 <artifactId>byte-buddy</artifactId>
@@ -95,9 +95,15 @@
 
         <!-- various -->
         <dependency>
-            <groupId>javax.servlet</groupId>
-            <artifactId>javax.servlet-api</artifactId>
-            <version>4.0.1</version>
+            <groupId>jakarta.servlet</groupId>
+            <artifactId>jakarta.servlet-api</artifactId>
+            <version>6.1.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>jakarta.annotation</groupId>
+            <artifactId>jakarta.annotation-api</artifactId>
+            <version>3.0.0</version>
         </dependency>
 
         <dependency>
@@ -128,37 +134,17 @@
         <!-- jetty -->
         <dependency>
             <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-annotations</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-client</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-plus</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.jetty</groupId>
             <artifactId>jetty-server</artifactId>
             <version>${jetty.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-servlet</artifactId>
+            <groupId>org.eclipse.jetty.ee11</groupId>
+            <artifactId>jetty-ee11-servlet</artifactId>
             <version>${jetty.version}</version>
         </dependency>
         <dependency>
-            <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-servlets</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.jetty.websocket</groupId>
-            <artifactId>websocket-server</artifactId>
+            <groupId>org.eclipse.jetty.ee11</groupId>
+            <artifactId>jetty-ee11-servlets</artifactId>
             <version>${jetty.version}</version>
         </dependency>
 
@@ -201,14 +187,9 @@
 
         <!-- hibernate -->
         <dependency>
-            <groupId>org.hibernate</groupId>
+            <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
-            <version>5.6.15.Final</version>
-        </dependency>
-        <dependency>
-            <groupId>org.hibernate.validator</groupId>
-            <artifactId>hibernate-validator</artifactId>
-            <version>6.2.5.Final</version>
+            <version>7.4.14.Final</version>
         </dependency>
         <!-- keep at the latest H2 version Flyway is verified with, newer versions log a warning at every startup -->
         <dependency>

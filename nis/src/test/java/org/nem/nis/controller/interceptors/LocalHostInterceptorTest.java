@@ -1,7 +1,7 @@
 package org.nem.nis.controller.interceptors;
 
+import jakarta.servlet.http.*;
 import java.lang.reflect.Method;
-import javax.servlet.http.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
 import org.junit.*;

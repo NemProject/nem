@@ -13,6 +13,7 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 @ContextConfiguration(classes = TestConfHardDisk.class)
 @RunWith(SpringJUnit4ClassRunner.class)
+@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
 public class BlockDaoITCase {
 	private static final Logger LOGGER = Logger.getLogger(BlockDaoITCase.class.getName());
 

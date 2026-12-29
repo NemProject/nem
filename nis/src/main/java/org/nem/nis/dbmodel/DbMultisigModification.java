@@ -1,7 +1,6 @@
 package org.nem.nis.dbmodel;
 
-import javax.persistence.*;
-import org.hibernate.annotations.Cascade;
+import jakarta.persistence.*;
 
 /**
  * Multisig Cosignatory Modification db entity <br>
@@ -15,7 +14,6 @@ public class DbMultisigModification {
 	private Long id;
 
 	@ManyToOne
-	@Cascade(org.hibernate.annotations.CascadeType.SAVE_UPDATE)
 	@JoinColumn(name = "cosignatoryId")
 	private DbAccount cosignatory;
 
