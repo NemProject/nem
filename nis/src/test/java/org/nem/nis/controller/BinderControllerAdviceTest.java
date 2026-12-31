@@ -4,7 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collection;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.crypto.KeyPair;
 import org.nem.core.test.IsEquivalent;

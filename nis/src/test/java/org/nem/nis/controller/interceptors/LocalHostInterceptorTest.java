@@ -4,7 +4,7 @@ import jakarta.servlet.http.*;
 import java.lang.reflect.Method;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.test.ExceptionAssert;
 import org.nem.core.utils.ExceptionUtils;

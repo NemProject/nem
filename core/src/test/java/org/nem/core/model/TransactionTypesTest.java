@@ -2,7 +2,7 @@ package org.nem.core.model;
 
 import java.util.*;
 import org.hamcrest.MatcherAssert;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.IsEquivalent;
 
 public class TransactionTypesTest {

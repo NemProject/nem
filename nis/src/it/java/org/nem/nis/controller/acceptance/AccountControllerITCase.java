@@ -3,7 +3,7 @@ package org.nem.nis.controller.acceptance;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.connect.ErrorResponseDeserializerUnion;
 import org.nem.core.crypto.PrivateKey;
 import org.nem.core.serialization.JsonSerializer;
@@ -14,7 +14,7 @@ public class AccountControllerITCase {
 	private static final String ACCOUNT_LOCK_PATH = "account/lock";
 	private static final PrivateKey REAL_PRIVATE_KEY = AcceptanceTestConstants.PRIVATE_KEY;
 
-	@After
+	@AfterEach
 	public void lockAll() {
 		lock();
 	}

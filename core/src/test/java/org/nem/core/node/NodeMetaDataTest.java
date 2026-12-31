@@ -4,7 +4,7 @@ import java.util.*;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
 
@@ -81,10 +81,12 @@ public class NodeMetaDataTest {
 		MatcherAssert.assertThat(metaData.getFeaturesBitmask(), IsEqual.equalTo(0));
 	}
 
-	@Test(expected = MissingRequiredPropertyException.class)
+	@Test
 	public void metaDataCannotBeDeserializedWithoutVersion() {
-		// Act:
-		createMetaDataFromJson("plat", "app", null, 4, 7);
+		Assertions.assertThrows(MissingRequiredPropertyException.class, () -> {
+			// Act:
+			createMetaDataFromJson("plat", "app", null, 4, 7);
+		});
 	}
 
 	private static NodeMetaData createMetaDataFromJson(final String platform, final String application, final String version,

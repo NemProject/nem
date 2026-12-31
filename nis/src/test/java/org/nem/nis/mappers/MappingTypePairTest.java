@@ -3,7 +3,7 @@ package org.nem.nis.mappers;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 @SuppressWarnings("rawtypes")
 public class MappingTypePairTest {

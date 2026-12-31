@@ -4,19 +4,17 @@ import java.util.*;
 import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.test.IsEquivalent;
 import org.nem.nis.dao.retrievers.*;
 import org.nem.nis.dbmodel.*;
 
-@RunWith(Enclosed.class)
 @SuppressWarnings("rawtypes")
 public class TransactionRegistryTest {
 
-	public static class All {
+	@Nested
+	public class All {
 		private static final Collection<Class<?>> EXPECTED_MODEL_CLASSES = Arrays.asList(TransferTransaction.class,
 				ImportanceTransferTransaction.class, MultisigAggregateModificationTransaction.class, MultisigTransaction.class,
 				ProvisionNamespaceTransaction.class, MosaicDefinitionCreationTransaction.class, MosaicSupplyChangeTransaction.class);
@@ -204,7 +202,8 @@ public class TransactionRegistryTest {
 		protected abstract TDbModel createTransaction();
 	}
 
-	public static class TransferTransactionTest extends NonMultisigSingleTransactionTest<DbTransferTransaction> {
+	@Nested
+	public class TransferTransactionTest extends NonMultisigSingleTransactionTest<DbTransferTransaction> {
 
 		@Override
 		protected int getType() {
@@ -248,7 +247,8 @@ public class TransactionRegistryTest {
 		}
 	}
 
-	public static class ImportanceTransferTransactionTest extends NonMultisigSingleTransactionTest<DbImportanceTransferTransaction> {
+	@Nested
+	public class ImportanceTransferTransactionTest extends NonMultisigSingleTransactionTest<DbImportanceTransferTransaction> {
 
 		@Override
 		protected int getType() {
@@ -292,7 +292,8 @@ public class TransactionRegistryTest {
 		}
 	}
 
-	public static class MultisigAggregateModificationTransactionTest
+	@Nested
+	public class MultisigAggregateModificationTransactionTest
 			extends
 				NonMultisigSingleTransactionTest<DbMultisigAggregateModificationTransaction> {
 
@@ -349,7 +350,8 @@ public class TransactionRegistryTest {
 		}
 	}
 
-	public static class ProvisionNamespaceTransactionTest extends NonMultisigSingleTransactionTest<DbProvisionNamespaceTransaction> {
+	@Nested
+	public class ProvisionNamespaceTransactionTest extends NonMultisigSingleTransactionTest<DbProvisionNamespaceTransaction> {
 
 		@Override
 		protected int getType() {
@@ -393,9 +395,8 @@ public class TransactionRegistryTest {
 		}
 	}
 
-	public static class MosaicDefinitionCreationTransactionTest
-			extends
-				NonMultisigSingleTransactionTest<DbMosaicDefinitionCreationTransaction> {
+	@Nested
+	public class MosaicDefinitionCreationTransactionTest extends NonMultisigSingleTransactionTest<DbMosaicDefinitionCreationTransaction> {
 
 		@Override
 		protected int getType() {
@@ -472,7 +473,8 @@ public class TransactionRegistryTest {
 		}
 	}
 
-	public static class MosaicSupplyChangeTransactionTest extends NonMultisigSingleTransactionTest<DbMosaicSupplyChangeTransaction> {
+	@Nested
+	public class MosaicSupplyChangeTransactionTest extends NonMultisigSingleTransactionTest<DbMosaicSupplyChangeTransaction> {
 
 		@Override
 		protected int getType() {
@@ -514,7 +516,8 @@ public class TransactionRegistryTest {
 		}
 	}
 
-	public static class MultisigTransactionTest extends SingleTransactionTest<DbMultisigTransaction> {
+	@Nested
+	public class MultisigTransactionTest extends SingleTransactionTest<DbMultisigTransaction> {
 
 		@Override
 		protected int getType() {

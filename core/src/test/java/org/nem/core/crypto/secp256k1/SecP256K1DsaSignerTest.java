@@ -3,7 +3,7 @@ package org.nem.core.crypto.secp256k1;
 import java.math.BigInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.test.Utils;
 import org.nem.core.utils.*;

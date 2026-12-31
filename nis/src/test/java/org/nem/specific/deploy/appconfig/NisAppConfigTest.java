@@ -7,7 +7,7 @@ import java.util.Comparator;
 import java.util.stream.Stream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.StringContains;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.ExceptionAssert;
 
 public class NisAppConfigTest {
@@ -17,13 +17,13 @@ public class NisAppConfigTest {
 
 	private Path directory;
 
-	@Before
+	@BeforeEach
 	public void createDirectory() throws IOException {
 		// in the home directory, so that a jdbc url starting with ~ can point to it
 		this.directory = Files.createTempDirectory(Paths.get(System.getProperty("user.home")), "nis-db");
 	}
 
-	@After
+	@AfterEach
 	public void deleteDirectory() throws IOException {
 		try (Stream<Path> paths = Files.walk(this.directory)) {
 			paths.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);

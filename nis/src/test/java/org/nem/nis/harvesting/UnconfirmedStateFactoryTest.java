@@ -2,7 +2,7 @@ package org.nem.nis.harvesting;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsNull;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.time.TimeProvider;

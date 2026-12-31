@@ -2,7 +2,7 @@ package org.nem.nis.time.synchronization;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.model.primitive.*;
 import org.nem.core.node.Node;

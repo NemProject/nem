@@ -3,10 +3,9 @@ package org.nem.nis.dao.mappers;
 import java.util.Collection;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.nem.core.model.TransactionTypes;
 import org.nem.core.test.*;
@@ -15,12 +14,12 @@ import org.nem.nis.dbmodel.*;
 import org.nem.nis.mappers.*;
 import org.nem.nis.test.DbTestUtils;
 
-@RunWith(Enclosed.class)
 public class MultisigTransactionRawToDbModelMappingTest {
 
 	// region General
 
-	public static class General extends AbstractTransferRawToDbModelMappingTest<DbMultisigTransaction> {
+	@Nested
+	public class General extends AbstractTransferRawToDbModelMappingTest<DbMultisigTransaction> {
 
 		@Override
 		protected IMapping<Object[], DbMultisigTransaction> createMapping(final IMapper mapper) {
@@ -32,15 +31,16 @@ public class MultisigTransactionRawToDbModelMappingTest {
 
 	// region PerTransaction
 
-	@RunWith(Parameterized.class)
-	public static class PerTransaction {
+	@ParameterizedClass
+	@MethodSource("data")
+	@Nested
+	public class PerTransaction {
 		private final TransactionRegistry.Entry<?, ?> entry;
 
 		public PerTransaction(final int type) {
 			this.entry = TransactionRegistry.findByType(type);
 		}
 
-		@Parameterized.Parameters
 		public static Collection<Object[]> data() {
 			return ParameterizedUtils.wrap(TransactionTypes.getMultisigEmbeddableTypes());
 		}

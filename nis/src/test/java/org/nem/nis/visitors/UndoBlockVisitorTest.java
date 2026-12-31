@@ -1,6 +1,6 @@
 package org.nem.nis.visitors;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.model.Block;
 import org.nem.nis.chain.BlockExecutor;

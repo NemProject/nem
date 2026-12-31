@@ -5,7 +5,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.*;
@@ -138,7 +138,7 @@ public class BlockScorerTest {
 		final BigInteger target2 = context.scorer.calculateTarget(previousBlock, block2);
 
 		// Assert: (time-difference * block-signer-balance * magic-number)
-		Assert.assertTrue(target1.compareTo(target2) < 0);
+		Assertions.assertTrue(target1.compareTo(target2) < 0);
 	}
 
 	// endregion

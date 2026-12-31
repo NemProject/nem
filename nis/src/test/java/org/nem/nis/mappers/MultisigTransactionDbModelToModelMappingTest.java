@@ -4,10 +4,9 @@ import java.util.*;
 import java.util.function.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.nem.core.model.*;
 import org.nem.core.test.*;
@@ -15,13 +14,13 @@ import org.nem.core.time.TimeInstant;
 import org.nem.nis.dbmodel.*;
 import org.nem.nis.test.DbTestUtils;
 
-@RunWith(Enclosed.class)
 @SuppressWarnings("rawtypes")
 public class MultisigTransactionDbModelToModelMappingTest {
 
 	// region General
 
-	public static class General extends AbstractTransferDbModelToModelMappingTest<DbMultisigTransaction, MultisigTransaction> {
+	@Nested
+	public class General extends AbstractTransferDbModelToModelMappingTest<DbMultisigTransaction, MultisigTransaction> {
 
 		@Test
 		public void cannotMapOtherMultisigTransferToModel() {
@@ -91,8 +90,10 @@ public class MultisigTransactionDbModelToModelMappingTest {
 
 	// region PerTransaction
 
-	@RunWith(Parameterized.class)
-	public static class PerTransaction {
+	@ParameterizedClass
+	@MethodSource("data")
+	@Nested
+	public class PerTransaction {
 		private final TransactionRegistry.Entry<? extends AbstractTransfer, ? extends Transaction> entry;
 		private final Supplier<? extends Transaction> createModel;
 
@@ -101,7 +102,6 @@ public class MultisigTransactionDbModelToModelMappingTest {
 			this.createModel = TestTransactionRegistry.findByType(type).createModel;
 		}
 
-		@Parameterized.Parameters
 		public static Collection<Object[]> data() {
 			return ParameterizedUtils.wrap(TransactionTypes.getMultisigEmbeddableTypes());
 		}

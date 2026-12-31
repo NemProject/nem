@@ -4,7 +4,7 @@ import java.util.*;
 import org.hamcrest.Matcher;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class DbMosaicIdTest {
 

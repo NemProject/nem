@@ -3,7 +3,7 @@ package org.nem.peer.trust;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.math.ColumnVector;
 import org.nem.core.node.Node;
 import org.nem.core.test.*;

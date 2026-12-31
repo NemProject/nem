@@ -3,7 +3,7 @@ package org.nem.core.connect;
 import java.io.IOException;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 
@@ -18,13 +18,15 @@ public class HttpJsonResponseStrategyTest extends HttpDeserializerResponseStrate
 		MatcherAssert.assertThat(strategy.getSupportedContentType(), IsEqual.equalTo("application/json"));
 	}
 
-	@Test(expected = FatalPeerException.class)
+	@Test
 	public void coerceThrowsFatalPeerExceptionIfPeerReturnsUnexpectedDataWhenDeserializerIsExpected() throws Exception {
-		// Arrange:
-		final MockAccountLookup accountLookup = new MockAccountLookup();
+		Assertions.assertThrows(FatalPeerException.class, () -> {
+			// Arrange:
+			final MockAccountLookup accountLookup = new MockAccountLookup();
 
-		// Act:
-		coerceDeserializer(new byte[]{}, accountLookup);
+			// Act:
+			coerceDeserializer(new byte[]{}, accountLookup);
+		});
 	}
 
 	@Override

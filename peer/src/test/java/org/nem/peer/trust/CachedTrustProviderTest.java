@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.math.ColumnVector;
 import org.nem.core.node.Node;
@@ -310,7 +310,7 @@ public class CachedTrustProviderTest {
 			return;
 		}
 
-		Assert.fail("test could not generate appropropriate nodes");
+		Assertions.fail("test could not generate appropropriate nodes");
 	}
 
 	private static class TruncationTestContext {

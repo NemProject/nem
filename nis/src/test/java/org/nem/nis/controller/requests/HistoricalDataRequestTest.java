@@ -5,7 +5,7 @@ import static org.nem.nis.controller.requests.HistoricalDataRequest.MAX_DATA_POI
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.serialization.*;
 import org.nem.core.test.ExceptionAssert;

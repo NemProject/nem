@@ -1,15 +1,14 @@
 package org.nem.nis.dao;
 
 import java.util.logging.Logger;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = TestConfHardDisk.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@ExtendWith(SpringExtension.class)
 public class TransferDaoITCase {
 	private static final Logger LOGGER = Logger.getLogger(TransferDaoITCase.class.getName());
 

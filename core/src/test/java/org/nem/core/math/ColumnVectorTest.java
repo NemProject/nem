@@ -3,7 +3,7 @@ package org.nem.core.math;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.*;
 
 public class ColumnVectorTest {
@@ -330,7 +330,7 @@ public class ColumnVectorTest {
 		final double distance = a.l1Distance(b);
 
 		// Assert:
-		Assert.assertEquals(24.0, distance, 0.0000001);
+		Assertions.assertEquals(24.0, distance, 0.0000001);
 	}
 
 	@Test
@@ -354,7 +354,7 @@ public class ColumnVectorTest {
 		final double distance = a.l2Distance(b);
 
 		// Assert:
-		Assert.assertEquals(14.3527, distance, 0.0000001);
+		Assertions.assertEquals(14.3527, distance, 0.0000001);
 	}
 
 	@Test
@@ -377,7 +377,7 @@ public class ColumnVectorTest {
 		final double magnitude = vector.getMagnitude();
 
 		// Assert:
-		Assert.assertEquals(13.96424, magnitude, 0.0000001);
+		Assertions.assertEquals(13.96424, magnitude, 0.0000001);
 	}
 
 	// endregion
@@ -466,24 +466,28 @@ public class ColumnVectorTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(new ColumnVector(3, 35, 6)));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void vectorCannotBeMultipliedByVectorWithFewerColumns() {
-		// Arrange:
-		final ColumnVector v1 = new ColumnVector(2);
-		final ColumnVector v2 = new ColumnVector(3);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final ColumnVector v1 = new ColumnVector(2);
+			final ColumnVector v2 = new ColumnVector(3);
 
-		// Act:
-		v1.multiplyElementWise(v2);
+			// Act:
+			v1.multiplyElementWise(v2);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void vectorCannotBeMultipliedByVectorWithMoreColumns() {
-		// Arrange:
-		final ColumnVector v1 = new ColumnVector(3);
-		final ColumnVector v2 = new ColumnVector(2);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final ColumnVector v1 = new ColumnVector(3);
+			final ColumnVector v2 = new ColumnVector(2);
 
-		// Act:
-		v1.multiplyElementWise(v2);
+			// Act:
+			v1.multiplyElementWise(v2);
+		});
 	}
 
 	// endregion

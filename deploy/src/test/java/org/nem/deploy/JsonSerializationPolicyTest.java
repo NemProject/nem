@@ -4,7 +4,7 @@ import java.io.*;
 import net.minidev.json.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.MockSerializableEntity;
 import org.nem.core.utils.StringEncoder;
@@ -75,13 +75,15 @@ public class JsonSerializationPolicyTest extends SerializationPolicyTest {
 
 	// region fromStream
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void fromStreamFailsIfInputStringIsNotJsonObject() {
-		// Arrange:
-		final JsonSerializationPolicy policy = new JsonSerializationPolicy(null);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final JsonSerializationPolicy policy = new JsonSerializationPolicy(null);
 
-		// Act:
-		policy.fromStream(new ByteArrayInputStream("7".getBytes()));
+			// Act:
+			policy.fromStream(new ByteArrayInputStream("7".getBytes()));
+		});
 	}
 
 	// endregion

@@ -2,7 +2,7 @@ package org.nem.peer.node;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.KeyPair;
 import org.nem.core.node.NodeIdentity;
 import org.nem.core.serialization.Deserializer;
@@ -41,18 +41,20 @@ public class AuthenticatedResponseTest {
 		MatcherAssert.assertThat(response.getEntity(identity, challenge), IsEqual.equalTo(entity));
 	}
 
-	@Test(expected = ImpersonatingPeerException.class)
+	@Test
 	public void responseGetEntityFailsIfPeerIsImpersonating() {
-		// Arrange:
-		final NodeChallenge challenge = new NodeChallenge(Utils.generateRandomBytes());
-		final MockSerializableEntity entity = new MockSerializableEntity(1, "blah", 44);
-		final NodeIdentity identity1 = new NodeIdentity(new KeyPair());
-		final NodeIdentity identity2 = new NodeIdentity(new KeyPair());
+		Assertions.assertThrows(ImpersonatingPeerException.class, () -> {
+			// Arrange:
+			final NodeChallenge challenge = new NodeChallenge(Utils.generateRandomBytes());
+			final MockSerializableEntity entity = new MockSerializableEntity(1, "blah", 44);
+			final NodeIdentity identity1 = new NodeIdentity(new KeyPair());
+			final NodeIdentity identity2 = new NodeIdentity(new KeyPair());
 
-		// Act:
-		final AuthenticatedResponse<?> response = new AuthenticatedResponse<>(entity, identity1, challenge);
+			// Act:
+			final AuthenticatedResponse<?> response = new AuthenticatedResponse<>(entity, identity1, challenge);
 
-		// Assert:
-		MatcherAssert.assertThat(response.getEntity(identity2, challenge), IsEqual.equalTo(entity));
+			// Assert:
+			MatcherAssert.assertThat(response.getEntity(identity2, challenge), IsEqual.equalTo(entity));
+		});
 	}
 }

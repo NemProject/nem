@@ -2,7 +2,7 @@ package org.nem.core.crypto;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsInstanceOf;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public abstract class CryptoEngineTest {
 

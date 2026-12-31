@@ -5,18 +5,17 @@ import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nem.core.model.*;
 import org.nem.core.test.*;
 import org.nem.nis.test.DbTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@ExtendWith(SpringExtension.class)
 public class DaoUtilsTest {
 	private static final int NUM_ACCOUNTS = 10;
 	private static final List<Account> ACCOUNTS = IntStream.range(0, NUM_ACCOUNTS).mapToObj(i -> Utils.generateRandomAccount())
@@ -30,13 +29,13 @@ public class DaoUtilsTest {
 
 	private Session session;
 
-	@Before
+	@BeforeEach
 	public void before() {
 		this.session = this.sessionFactory.openSession();
 		DbTestUtils.runInTransaction(this.session, () -> this.createAccounts(NUM_ACCOUNTS));
 	}
 
-	@After
+	@AfterEach
 	public void after() {
 		DbTestUtils.dbCleanup(this.session);
 		this.session.close();

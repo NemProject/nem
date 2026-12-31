@@ -7,7 +7,7 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.math.*;
 import org.nem.core.model.primitive.*;
@@ -63,7 +63,7 @@ public class PoiImportanceCalculatorTest {
 		final double distance = calculateDistanceBetweenFastScanAndOtherImportances(new ScanClusteringStrategy());
 
 		// Assert:
-		Assert.assertTrue(String.format("distance %f should be greater than threshold", distance), distance < 0.00001);
+		Assertions.assertTrue(distance < 0.00001, String.format("distance %f should be greater than threshold", distance));
 	}
 
 	@Test
@@ -72,7 +72,7 @@ public class PoiImportanceCalculatorTest {
 		final double distance = calculateDistanceBetweenFastScanAndOtherImportances(new OutlierScan());
 
 		// Assert:
-		Assert.assertTrue(String.format("distance %f should be greater than threshold", distance), distance > 0.0001);
+		Assertions.assertTrue(distance > 0.0001, String.format("distance %f should be greater than threshold", distance));
 	}
 
 	@Test
@@ -81,7 +81,7 @@ public class PoiImportanceCalculatorTest {
 		final double distance = calculateDistanceBetweenFastScanAndOtherImportances(new SingleClusterScan());
 
 		// Assert:
-		Assert.assertTrue(String.format("distance %f should be greater than threshold", distance), distance > 0.0001);
+		Assertions.assertTrue(distance > 0.0001, String.format("distance %f should be greater than threshold", distance));
 	}
 
 	@Test
@@ -90,7 +90,7 @@ public class PoiImportanceCalculatorTest {
 		final double distance = calculateDistanceBetweenFastScanAndOtherImportances(null);
 
 		// Assert:
-		Assert.assertTrue(String.format("distance %f should be greater than threshold", distance), distance > 0.0001);
+		Assertions.assertTrue(distance > 0.0001, String.format("distance %f should be greater than threshold", distance));
 	}
 
 	@Test

@@ -3,7 +3,7 @@ package org.nem.nis.validators.integration;
 import java.util.List;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.primitive.*;
@@ -14,7 +14,7 @@ import org.nem.nis.test.NisUtils;
 
 public class MultiBlockBlockChainValidatorTransactionValidationTest extends AbstractBlockChainValidatorTransactionValidationTest {
 
-	@After
+	@AfterEach
 	public void afterTest() {
 		Utils.resetGlobals();
 	}

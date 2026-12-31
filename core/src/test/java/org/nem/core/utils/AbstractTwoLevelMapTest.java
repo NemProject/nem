@@ -3,7 +3,7 @@ package org.nem.core.utils;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.IsEquivalent;
 
 public class AbstractTwoLevelMapTest {

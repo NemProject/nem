@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.Utils;
 import org.nem.nis.state.*;
@@ -12,13 +12,13 @@ import org.nem.nis.state.*;
 public class PosImportanceCalculatorTest {
 	private static final BlockHeight HEIGHT = new BlockHeight(123);
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		NemStateGlobals.setWeightedBalancesSupplier(null);
 		NemStateGlobals.setWeightedBalancesSupplier(AlwaysVestedBalances::new);
 	}
 
-	@After
+	@AfterEach
 	public void teardown() {
 		NemStateGlobals.setWeightedBalancesSupplier(null);
 		NemStateGlobals.setWeightedBalancesSupplier(TimeBasedVestingWeightedBalances::new);

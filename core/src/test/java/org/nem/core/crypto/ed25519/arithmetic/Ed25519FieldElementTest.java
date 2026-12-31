@@ -4,7 +4,7 @@ import java.math.BigInteger;
 import java.security.SecureRandom;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 /**
  * Tests rely on the BigInteger class.
@@ -19,10 +19,12 @@ public class Ed25519FieldElementTest {
 		new Ed25519FieldElement(new int[10]);
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotCreateFieldElementFromArrayWithIncorrectLength() {
-		// Assert:
-		new Ed25519FieldElement(new int[9]);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Assert:
+			new Ed25519FieldElement(new int[9]);
+		});
 	}
 
 	// endregion

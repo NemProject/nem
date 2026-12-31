@@ -4,11 +4,10 @@ import java.util.*;
 import java.util.function.*;
 import java.util.stream.*;
 import org.hamcrest.*;
-import org.hamcrest.core.IsEqual;
 import org.hamcrest.core.IsNull;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.*;
 import org.nem.core.model.Transaction;
@@ -25,15 +24,14 @@ import org.nem.nis.state.AccountState;
 import org.nem.nis.test.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 /**
  * Note that these tests are retrieving transactions by providing a topmost id, which means they depend on the order in which hibernate
  * saves the transactions to the db
  */
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@ExtendWith(SpringExtension.class)
 public abstract class TransactionRetrieverTest {
 	protected static final long TRANSACTIONS_PER_BLOCK = 34L;
 	private static final int LIMIT = 10;
@@ -59,14 +57,14 @@ public abstract class TransactionRetrieverTest {
 
 	protected Session session;
 
-	@Before
+	@BeforeEach
 	public void setup() {
 		Utils.setupGlobals();
 		this.session = this.sessionFactory.openSession();
 		this.setupBlocks();
 	}
 
-	@After
+	@AfterEach
 	public void destroy() {
 		if (null != this.session) {
 			DbTestUtils.dbCleanup(this.session);
@@ -244,7 +242,7 @@ public abstract class TransactionRetrieverTest {
 	 */
 	public static void assertFiltersAndSortsOnColumn(final String sql, final String column) {
 		final String pattern = String.format("(?s).* where \\w+\\.%s=\\? .* order by \\w+\\.%s\\b.*", column, column);
-		MatcherAssert.assertThat(sql, sql.matches(pattern), IsEqual.equalTo(true));
+		MatcherAssert.assertThat(sql, Matchers.matchesPattern(pattern));
 	}
 
 	// endregion

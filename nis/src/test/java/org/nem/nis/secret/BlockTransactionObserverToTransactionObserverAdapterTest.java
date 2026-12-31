@@ -1,6 +1,6 @@
 package org.nem.nis.secret;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.model.observers.*;
 import org.nem.nis.test.NisUtils;

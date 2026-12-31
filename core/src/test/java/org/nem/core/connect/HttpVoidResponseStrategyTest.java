@@ -2,7 +2,7 @@ package org.nem.core.connect;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsNull;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.Deserializer;
 import org.nem.core.test.ConnectUtils;
 
@@ -29,12 +29,14 @@ public class HttpVoidResponseStrategyTest {
 		MatcherAssert.assertThat(deserializer, IsNull.nullValue());
 	}
 
-	@Test(expected = FatalPeerException.class)
+	@Test
 	public void coerceThrowsFatalPeerExceptionIfPeerReturnsDataWhenNoneIsExpected() throws Exception {
-		// Arrange:
-		final HttpVoidResponseStrategy strategy = new HttpVoidResponseStrategy();
+		Assertions.assertThrows(FatalPeerException.class, () -> {
+			// Arrange:
+			final HttpVoidResponseStrategy strategy = new HttpVoidResponseStrategy();
 
-		// Act:
-		ConnectUtils.coerceDeserializer("some data".getBytes(), strategy);
+			// Act:
+			ConnectUtils.coerceDeserializer("some data".getBytes(), strategy);
+		});
 	}
 }

@@ -1,6 +1,6 @@
 package org.nem.nis.secret.pruning;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.time.TimeInstant;
 import org.nem.nis.cache.NisCache;

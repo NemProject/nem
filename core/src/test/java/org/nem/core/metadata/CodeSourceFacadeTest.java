@@ -5,7 +5,7 @@ import java.security.CodeSource;
 import java.security.cert.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 
 public class CodeSourceFacadeTest {

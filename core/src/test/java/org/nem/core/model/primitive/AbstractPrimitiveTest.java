@@ -2,7 +2,7 @@ package org.nem.core.model.primitive;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 /**
  * Base class for AbstractPrimitive tests.

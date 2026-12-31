@@ -2,7 +2,7 @@ package org.nem.core.crypto.ed25519;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsNull;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 
 public class Ed25519BlockCipherTest extends BlockCipherTest {

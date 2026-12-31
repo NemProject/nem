@@ -1,7 +1,7 @@
 package org.nem.core.model;
 
 import java.util.function.Supplier;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.model.primitive.BlockHeight;
 

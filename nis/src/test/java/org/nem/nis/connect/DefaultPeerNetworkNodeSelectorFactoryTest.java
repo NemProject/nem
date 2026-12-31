@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.function.Function;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.math.ColumnVector;
 import org.nem.core.model.Address;

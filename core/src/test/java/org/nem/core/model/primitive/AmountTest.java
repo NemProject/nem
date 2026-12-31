@@ -4,7 +4,7 @@ import java.util.function.BiFunction;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
 
@@ -46,10 +46,12 @@ public class AmountTest {
 
 	// region constructor
 
-	@Test(expected = NegativeBalanceException.class)
+	@Test
 	public void cannotBeCreatedAroundNegativeAmount() {
-		// Act:
-		new Amount(-1);
+		Assertions.assertThrows(NegativeBalanceException.class, () -> {
+			// Act:
+			new Amount(-1);
+		});
 	}
 
 	@Test
@@ -114,14 +116,16 @@ public class AmountTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(new Amount(46)));
 	}
 
-	@Test(expected = NegativeBalanceException.class)
+	@Test
 	public void largerAmountCannotBeSubtractedFromSmallerAmount() {
-		// Arrange:
-		final Amount amount1 = new Amount(65);
-		final Amount amount2 = new Amount(111);
+		Assertions.assertThrows(NegativeBalanceException.class, () -> {
+			// Arrange:
+			final Amount amount1 = new Amount(65);
+			final Amount amount2 = new Amount(111);
 
-		// Act:
-		amount1.subtract(amount2);
+			// Act:
+			amount1.subtract(amount2);
+		});
 	}
 
 	// endregion

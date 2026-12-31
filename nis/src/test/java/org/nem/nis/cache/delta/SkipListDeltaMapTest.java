@@ -3,7 +3,7 @@ package org.nem.nis.cache.delta;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.Hash;
 import org.nem.core.test.Utils;
 import org.nem.core.time.TimeInstant;

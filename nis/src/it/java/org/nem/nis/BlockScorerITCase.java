@@ -7,7 +7,7 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
 import org.nem.core.model.primitive.*;
@@ -25,7 +25,7 @@ public class BlockScorerITCase {
 			(byte) 0xC7, (byte) 0xC6, (byte) 0xC5, (byte) 0xC4, (byte) 0xC3, (byte) 0xC2, (byte) 0xC1, (byte) 0xC0
 	};
 
-	@After
+	@AfterEach
 	public void resetBlockChainConfiguration() {
 		NemGlobals.setBlockChainConfiguration(null);
 	}
@@ -125,8 +125,8 @@ public class BlockScorerITCase {
 		LOGGER.info("Minimum time between blocks: " + minTime + " seconds.");
 		LOGGER.info("Maximum time between blocks: " + maxTime + " seconds.");
 		LOGGER.info("Average time between blocks: " + averageTime + " seconds.");
-		Assert.assertTrue("Average time between blocks not within reasonable range!",
-				targetTime * 0.9 < averageTime && averageTime < targetTime * 1.1);
+		Assertions.assertTrue(targetTime * 0.9 < averageTime && averageTime < targetTime * 1.1,
+				"Average time between blocks not within reasonable range!");
 	}
 
 	private static int getTimeForNextBlock(final BigInteger hit, final BigInteger difficulty, final BigInteger balance) {
@@ -173,8 +173,8 @@ public class BlockScorerITCase {
 	@Test
 	public void oneHarvesterIsNotBetterThanManyHarvestersWithSameCumulativeBalance() {
 		final long OneHarvesterPercentageBlocks = this.oneHarvestersVersusManyHarvesters(2000 * 60, 10, 1_000_000_000L);
-		Assert.assertTrue("One harvests creates too many/not enough blocks compared to many harvesters!",
-				45 < OneHarvesterPercentageBlocks && OneHarvesterPercentageBlocks < 55);
+		Assertions.assertTrue(45 < OneHarvesterPercentageBlocks && OneHarvesterPercentageBlocks < 55,
+				"One harvests creates too many/not enough blocks compared to many harvesters!");
 	}
 
 	@Test
@@ -241,7 +241,7 @@ public class BlockScorerITCase {
 		selfishHarvesterWins += this.normalXHarvesterVersusSelfishHarvester(10, 100 * 60, 10, 1_000_000_000L, 500_000_000L);
 
 		// Assert:
-		Assert.assertTrue("Selfish harvester vs multiple normal: created better chain!", selfishHarvesterWins == 0);
+		Assertions.assertTrue(selfishHarvesterWins == 0, "Selfish harvester vs multiple normal: created better chain!");
 	}
 
 	@Test
@@ -260,7 +260,7 @@ public class BlockScorerITCase {
 		selfishHarvesterWins += this.normalHarvestersOldVersusSelfishNew(10, 50 * 60, 100, 10, 1_000_000_000L, 1, 1_000_000_000);
 
 		// Assert
-		Assert.assertTrue("(multiple) Selfish harvester vs vs multiple normal: created better chain!", selfishHarvesterWins == 0);
+		Assertions.assertTrue(selfishHarvesterWins == 0, "(multiple) Selfish harvester vs vs multiple normal: created better chain!");
 	}
 
 	/**

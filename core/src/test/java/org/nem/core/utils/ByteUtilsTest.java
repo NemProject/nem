@@ -2,7 +2,7 @@ package org.nem.core.utils;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class ByteUtilsTest {
 
@@ -40,15 +40,17 @@ public class ByteUtilsTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(expected));
 	}
 
-	@Test(expected = IndexOutOfBoundsException.class)
+	@Test
 	public void conversionToLongFailsOnDataUnderflow() {
-		// Arrange:
-		final byte[] data = {
-				1, 2, 3, 4, 5, 6
-		};
+		Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
+			// Arrange:
+			final byte[] data = {
+					1, 2, 3, 4, 5, 6
+			};
 
-		// Act:
-		ByteUtils.bytesToLong(data);
+			// Act:
+			ByteUtils.bytesToLong(data);
+		});
 	}
 
 	// endregion
@@ -145,15 +147,17 @@ public class ByteUtilsTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(expected));
 	}
 
-	@Test(expected = IndexOutOfBoundsException.class)
+	@Test
 	public void conversionToIntFailsOnDataUnderflow() {
-		// Arrange:
-		final byte[] data = {
-				1, 2, 3
-		};
+		Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
+			// Arrange:
+			final byte[] data = {
+					1, 2, 3
+			};
 
-		// Act:
-		ByteUtils.bytesToInt(data);
+			// Act:
+			ByteUtils.bytesToInt(data);
+		});
 	}
 
 	// endregion

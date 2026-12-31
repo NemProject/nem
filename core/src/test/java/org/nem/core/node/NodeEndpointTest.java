@@ -4,7 +4,7 @@ import java.math.BigInteger;
 import java.net.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.*;
 
 public class NodeEndpointTest {
@@ -46,16 +46,20 @@ public class NodeEndpointTest {
 
 	// region invalid parameters
 
-	@Test(expected = InvalidNodeEndpointException.class)
+	@Test
 	public void ctorFailsIfProtocolIsInvalid() throws Exception {
-		// Act:
-		new NodeEndpoint("xyz", "10.8.8.2", 12);
+		Assertions.assertThrows(InvalidNodeEndpointException.class, () -> {
+			// Act:
+			new NodeEndpoint("xyz", "10.8.8.2", 12);
+		});
 	}
 
-	@Test(expected = InvalidNodeEndpointException.class)
+	@Test
 	public void ctorFailsIfProtocolIsHostIsInvalid() throws Exception {
-		// Act:
-		new NodeEndpoint("ftp", "10.8.8.2.1", 12);
+		Assertions.assertThrows(InvalidNodeEndpointException.class, () -> {
+			// Act:
+			new NodeEndpoint("ftp", "10.8.8.2.1", 12);
+		});
 	}
 
 	// endregion

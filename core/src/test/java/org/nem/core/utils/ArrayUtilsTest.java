@@ -4,7 +4,7 @@ import java.math.BigInteger;
 import java.security.SecureRandom;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class ArrayUtilsTest {
 
@@ -46,10 +46,12 @@ public class ArrayUtilsTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(bytes));
 	}
 
-	@Test(expected = NullPointerException.class)
+	@Test
 	public void duplicateThrowsExceptionOnNull() {
-		// Act:
-		ArrayUtils.duplicate(null);
+		Assertions.assertThrows(NullPointerException.class, () -> {
+			// Act:
+			ArrayUtils.duplicate(null);
+		});
 	}
 
 	// endregion
@@ -143,26 +145,30 @@ public class ArrayUtilsTest {
 
 	// region split
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void splitFailsIfSplitIndexIsNegative() {
-		// Arrange:
-		final byte[] bytes = new byte[]{
-				7, 13, 12, 4, 6
-		};
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final byte[] bytes = new byte[]{
+					7, 13, 12, 4, 6
+			};
 
-		// Act:
-		ArrayUtils.split(bytes, -1);
+			// Act:
+			ArrayUtils.split(bytes, -1);
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void splitFailsIfSplitIndexIsGreaterThanInputLength() {
-		// Arrange:
-		final byte[] bytes = new byte[]{
-				7, 13, 12, 4, 6
-		};
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final byte[] bytes = new byte[]{
+					7, 13, 12, 4, 6
+			};
 
-		// Act:
-		ArrayUtils.split(bytes, bytes.length + 1);
+			// Act:
+			ArrayUtils.split(bytes, bytes.length + 1);
+		});
 	}
 
 	@Test

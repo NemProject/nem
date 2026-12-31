@@ -5,7 +5,7 @@ import java.net.URL;
 import java.util.jar.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class JarFacadeTest {
 

@@ -4,7 +4,7 @@ import java.util.List;
 import net.minidev.json.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.serialization.*;
 import org.nem.core.test.MockSerializableEntity;
@@ -68,13 +68,15 @@ public class SerializableEntityHttpMessageConverterTest {
 
 	// region read
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void readIsUnsupported() throws Exception {
-		// Arrange:
-		final SerializableEntityHttpMessageConverter mc = createMessageConverter();
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final SerializableEntityHttpMessageConverter mc = createMessageConverter();
 
-		// Act:
-		mc.read(MockSerializableEntity.class, new MockHttpInputMessage(new JSONObject()));
+			// Act:
+			mc.read(MockSerializableEntity.class, new MockHttpInputMessage(new JSONObject()));
+		});
 	}
 
 	// endregion

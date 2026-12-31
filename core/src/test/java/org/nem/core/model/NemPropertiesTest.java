@@ -3,17 +3,15 @@ package org.nem.core.model;
 import java.util.Properties;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.ExceptionAssert;
 
-@RunWith(Enclosed.class)
 public class NemPropertiesTest {
 
 	// region StringPropertyTest
 
-	public static class StringPropertyTest {
+	@Nested
+	public class StringPropertyTest {
 
 		@Test
 		public void canReadRequiredNonNullStringProperty() {
@@ -152,7 +150,8 @@ public class NemPropertiesTest {
 		// endregion
 	}
 
-	public static class IntegerPropertyTest extends AbstractParsablePropertyTest<Integer> {
+	@Nested
+	public class IntegerPropertyTest extends AbstractParsablePropertyTest<Integer> {
 
 		public IntegerPropertyTest() {
 			super("i", 625, 1337);
@@ -169,7 +168,8 @@ public class NemPropertiesTest {
 		}
 	}
 
-	public static class LongPropertyTest extends AbstractParsablePropertyTest<Long> {
+	@Nested
+	public class LongPropertyTest extends AbstractParsablePropertyTest<Long> {
 
 		public LongPropertyTest() {
 			super("l", 256L, 1337L);
@@ -186,7 +186,8 @@ public class NemPropertiesTest {
 		}
 	}
 
-	public static class BooleanPropertyTest extends AbstractParsablePropertyTest<Boolean> {
+	@Nested
+	public class BooleanPropertyTest extends AbstractParsablePropertyTest<Boolean> {
 
 		public BooleanPropertyTest() {
 			super("b", true, false);
@@ -207,7 +208,8 @@ public class NemPropertiesTest {
 
 	// region StringArrayPropertyTest
 
-	public static class StringArrayPropertyTest {
+	@Nested
+	public class StringArrayPropertyTest {
 
 		@Test
 		public void canReadOptionalNullStringArrayProperty() {

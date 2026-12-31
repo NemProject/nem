@@ -2,7 +2,7 @@ package org.nem.specific.deploy;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.deploy.CommonConfiguration;
 import org.nem.specific.deploy.appconfig.NisAppConfig;
 
@@ -41,22 +41,26 @@ public class NisConfigurationPolicyTest {
 
 	// region get raises exception
 
-	@Test(expected = NisConfigurationException.class)
+	@Test
 	public void getJarFileServletClassRaisesException() {
-		// Arrange:
-		final NisConfigurationPolicy policy = new NisConfigurationPolicy();
+		Assertions.assertThrows(NisConfigurationException.class, () -> {
+			// Arrange:
+			final NisConfigurationPolicy policy = new NisConfigurationPolicy();
 
-		// Act:
-		policy.getJarFileServletClass();
+			// Act:
+			policy.getJarFileServletClass();
+		});
 	}
 
-	@Test(expected = NisConfigurationException.class)
+	@Test
 	public void getRootServletClassRaisesException() {
-		// Arrange:
-		final NisConfigurationPolicy policy = new NisConfigurationPolicy();
+		Assertions.assertThrows(NisConfigurationException.class, () -> {
+			// Arrange:
+			final NisConfigurationPolicy policy = new NisConfigurationPolicy();
 
-		// Act:
-		policy.getRootServletClass();
+			// Act:
+			policy.getRootServletClass();
+		});
 	}
 
 	// endregion

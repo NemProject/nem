@@ -8,7 +8,7 @@ import org.apache.http.*;
 import org.apache.http.client.methods.HttpRequestBase;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.connect.*;
 import org.nem.core.node.NodeEndpoint;

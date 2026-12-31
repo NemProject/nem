@@ -3,7 +3,7 @@ package org.nem.nis.validators.transaction;
 import java.util.function.Function;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.ValidationResult;
 import org.nem.core.test.MockTransaction;
 import org.nem.core.time.TimeInstant;

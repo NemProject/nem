@@ -3,7 +3,7 @@ package org.nem.nis;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
@@ -26,7 +26,7 @@ public class BlockAnalyzerTest {
 	private static final Address TEST_ADDRESS1 = Address.fromEncoded("TANPK2RGLCOXYNGLGEY2JYPWVJIDFMAEUAKRVPKU");
 	private static final Address TEST_ADDRESS2 = Address.fromEncoded("TBL364GNFERPUN3BRYNHNLCHKRMHB2QQGOYG62ZG");
 
-	@After
+	@AfterEach
 	public void resetNetwork() {
 		NetworkInfos.setDefault(null);
 	}

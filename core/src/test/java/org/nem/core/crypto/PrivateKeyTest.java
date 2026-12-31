@@ -3,7 +3,7 @@ package org.nem.core.crypto;
 import java.math.BigInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.Deserializer;
 import org.nem.core.test.Utils;
 
@@ -69,16 +69,20 @@ public class PrivateKeyTest {
 		})));
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void cannotCreateAroundMalformedDecimalString() {
-		// Act:
-		PrivateKey.fromDecimalString("22A75");
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Act:
+			PrivateKey.fromDecimalString("22A75");
+		});
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void cannotCreateAroundMalformedHexString() {
-		// Act:
-		PrivateKey.fromHexString("22G75");
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Act:
+			PrivateKey.fromHexString("22G75");
+		});
 	}
 
 	// endregion

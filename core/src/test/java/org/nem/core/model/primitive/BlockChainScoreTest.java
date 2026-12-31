@@ -4,7 +4,7 @@ import java.math.BigInteger;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
 
@@ -63,14 +63,16 @@ public class BlockChainScoreTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(new BlockChainScore(BigInteger.valueOf(14))));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotSubtractLargerScoreFromSmallerScore() {
-		// Arrange:
-		final BlockChainScore score1 = new BlockChainScore(BigInteger.valueOf(17));
-		final BlockChainScore score2 = new BlockChainScore(BigInteger.valueOf(3));
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final BlockChainScore score1 = new BlockChainScore(BigInteger.valueOf(17));
+			final BlockChainScore score2 = new BlockChainScore(BigInteger.valueOf(3));
 
-		// Act:
-		score2.subtract(score1);
+			// Act:
+			score2.subtract(score1);
+		});
 	}
 
 	// endregion

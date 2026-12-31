@@ -3,20 +3,21 @@ package org.nem.nis.dao;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nem.core.model.Account;
 import org.nem.core.test.Utils;
 import org.nem.nis.dbmodel.DbAccount;
 import org.nem.nis.test.DbTestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.*;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.transaction.annotation.Transactional;
 
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
-public class AccountDaoTest extends AbstractTransactionalJUnit4SpringContextTests {
+@ExtendWith(SpringExtension.class)
+@Transactional
+public class AccountDaoTest {
 	@Autowired
 	private SessionFactory sessionFactory;
 
@@ -25,12 +26,12 @@ public class AccountDaoTest extends AbstractTransactionalJUnit4SpringContextTest
 
 	private Session session;
 
-	@Before
+	@BeforeEach
 	public void before() {
 		this.session = this.sessionFactory.openSession();
 	}
 
-	@After
+	@AfterEach
 	public void after() {
 		DbTestUtils.dbCleanup(this.session);
 		this.session.close();

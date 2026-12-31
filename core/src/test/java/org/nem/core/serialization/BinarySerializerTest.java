@@ -5,7 +5,7 @@ import java.nio.*;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.primitive.*;
 import org.nem.core.test.MockSerializableEntity;
 
@@ -248,26 +248,30 @@ public class BinarySerializerTest extends SerializerTest<BinarySerializer, Binar
 
 	// region Corrupt Data Handling
 
-	@Test(expected = SerializationException.class)
+	@Test
 	public void readOfPrimitiveTypeFailsIfStreamIsTooSmall() throws Exception {
-		final byte[] bytes = new byte[]{
-				1, 2, 4
-		};
-		try (BinaryDeserializer deserializer = this.createBinaryDeserializer(bytes)) {
-			// Assert:
-			deserializer.readInt("int");
-		}
+		Assertions.assertThrows(SerializationException.class, () -> {
+			final byte[] bytes = new byte[]{
+					1, 2, 4
+			};
+			try (BinaryDeserializer deserializer = this.createBinaryDeserializer(bytes)) {
+				// Assert:
+				deserializer.readInt("int");
+			}
+		});
 	}
 
-	@Test(expected = SerializationException.class)
+	@Test
 	public void readOfVariableSizedTypeFailsIfStreamIsTooSmall() throws Exception {
-		final byte[] bytes = new byte[]{
-				0x02, 0x00, 0x00, 0x00, 0x01
-		};
-		try (BinaryDeserializer deserializer = this.createBinaryDeserializer(bytes)) {
-			// Assert:
-			deserializer.readBytes("bytes");
-		}
+		Assertions.assertThrows(SerializationException.class, () -> {
+			final byte[] bytes = new byte[]{
+					0x02, 0x00, 0x00, 0x00, 0x01
+			};
+			try (BinaryDeserializer deserializer = this.createBinaryDeserializer(bytes)) {
+				// Assert:
+				deserializer.readBytes("bytes");
+			}
+		});
 	}
 
 	private BinaryDeserializer createBinaryDeserializer(final byte[] bytes) {

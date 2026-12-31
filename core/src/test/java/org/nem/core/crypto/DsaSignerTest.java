@@ -3,7 +3,7 @@ package org.nem.core.crypto;
 import java.math.BigInteger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.test.Utils;
 
@@ -61,16 +61,18 @@ public abstract class DsaSignerTest {
 		MatcherAssert.assertThat(signature1, IsEqual.equalTo(signature2));
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void cannotSignPayloadWithoutPrivateKey() {
-		// Arrange:
-		final CryptoEngine engine = this.getCryptoEngine();
-		final KeyPair kp = new KeyPair(KeyPair.random(engine).getPublicKey(), engine);
-		final DsaSigner dsaSigner = this.getDsaSigner(kp);
-		final byte[] input = Utils.generateRandomBytes();
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Arrange:
+			final CryptoEngine engine = this.getCryptoEngine();
+			final KeyPair kp = new KeyPair(KeyPair.random(engine).getPublicKey(), engine);
+			final DsaSigner dsaSigner = this.getDsaSigner(kp);
+			final byte[] input = Utils.generateRandomBytes();
 
-		// Act:
-		dsaSigner.sign(input);
+			// Act:
+			dsaSigner.sign(input);
+		});
 	}
 
 	@Test

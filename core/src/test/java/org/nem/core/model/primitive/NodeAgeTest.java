@@ -2,16 +2,18 @@ package org.nem.core.model.primitive;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class NodeAgeTest {
 
 	// region constructor
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedFromNegativeValue() {
-		// Act:
-		new NodeAge(-1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new NodeAge(-1);
+		});
 	}
 
 	@Test

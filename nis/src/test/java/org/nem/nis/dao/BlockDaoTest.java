@@ -6,10 +6,10 @@ import java.util.stream.Collectors;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
 import org.nem.core.model.Transaction;
@@ -24,15 +24,13 @@ import org.nem.nis.mappers.*;
 import org.nem.nis.test.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.*;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@RunWith(Enclosed.class)
 @SuppressWarnings("rawtypes")
 public class BlockDaoTest {
 
 	@ContextConfiguration(classes = TestConf.class)
-	@RunWith(SpringJUnit4ClassRunner.class)
-	@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+	@ExtendWith(SpringExtension.class)
 	private static abstract class Base {
 		@Autowired
 		protected AccountDao accountDao;
@@ -51,16 +49,13 @@ public class BlockDaoTest {
 
 		protected Session session;
 
-		@Before
+		@BeforeEach
 		public void before() {
 			Utils.setupGlobals();
-
-			if (null != this.sessionFactory) {
-				this.session = this.sessionFactory.openSession();
-			}
+			this.session = this.sessionFactory.openSession();
 		}
 
-		@After
+		@AfterEach
 		public void after() {
 			if (null != this.session) {
 				DbTestUtils.dbCleanup(this.session);
@@ -96,7 +91,8 @@ public class BlockDaoTest {
 		// endregion
 	}
 
-	public static class General extends Base {
+	@Nested
+	public class General extends Base {
 
 		// region save
 
@@ -920,9 +916,10 @@ public class BlockDaoTest {
 		// endregion
 	}
 
-	@RunWith(Parameterized.class)
-	public static class PerTransaction extends Base {
-		private TestContextManager testContextManager;
+	@ParameterizedClass
+	@MethodSource("data")
+	@Nested
+	public class PerTransaction extends Base {
 		private final TransactionRegistry.Entry<? extends AbstractTransfer, ? extends Transaction> entry;
 		private final Supplier<? extends Transaction> createModel;
 
@@ -931,17 +928,6 @@ public class BlockDaoTest {
 			this.createModel = TestTransactionRegistry.findByType(type).createModel;
 		}
 
-		@Before
-		public void setUpContext() throws Exception {
-			// manually initialize spring like the runner would do for us (but we can't use because we want parameterized tests)
-			this.testContextManager = new TestContextManager(this.getClass());
-			this.testContextManager.prepareTestInstance(this);
-
-			// needed because Base::before is run *first* prior to any dependency injections
-			this.session = this.sessionFactory.openSession();
-		}
-
-		@Parameterized.Parameters
 		public static Collection<Object[]> data() {
 			return ParameterizedUtils.wrap(TransactionTypes.getMultisigEmbeddableTypes());
 		}

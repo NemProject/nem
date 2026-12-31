@@ -3,7 +3,7 @@ package org.nem.nis.chain;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.*;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.*;

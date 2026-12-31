@@ -4,9 +4,7 @@ import java.util.*;
 import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.*;
 import org.nem.core.model.primitive.*;
@@ -15,7 +13,6 @@ import org.nem.nis.cache.*;
 import org.nem.nis.state.*;
 import org.nem.nis.test.NisTestConstants;
 
-@RunWith(Enclosed.class)
 public class TransactionSpamFilterTest {
 	private static final boolean USE_SINGLE_ACCOUNT = true;
 	private static final boolean USE_DIFFERENT_ACCOUNTS = false;
@@ -211,7 +208,8 @@ public class TransactionSpamFilterTest {
 		// endregion
 	}
 
-	public static class NonMultisigTest extends TransactionSpamFilterTestBase {
+	@Nested
+	public class NonMultisigTest extends TransactionSpamFilterTestBase {
 		protected Collection<Transaction> createTransactions(final boolean useSingleAccount, final int count) {
 			return createNonMultisigTransactions(useSingleAccount, count);
 		}
@@ -221,7 +219,8 @@ public class TransactionSpamFilterTest {
 		}
 	}
 
-	public static class MultisigTest extends TransactionSpamFilterTestBase {
+	@Nested
+	public class MultisigTest extends TransactionSpamFilterTestBase {
 		protected Collection<Transaction> createTransactions(final boolean useSingleAccount, final int count) {
 			return createMultisigTransactions(useSingleAccount, count);
 		}
@@ -231,7 +230,8 @@ public class TransactionSpamFilterTest {
 		}
 	}
 
-	public static class AdditionalSpamFilterTests {
+	@Nested
+	public class AdditionalSpamFilterTests {
 		// region mix multisig / non-multisig
 
 		@Test

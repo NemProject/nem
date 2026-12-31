@@ -1,6 +1,8 @@
 package org.nem.nis.secret.pruning;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.nis.cache.NisCache;
@@ -8,18 +10,27 @@ import org.nem.nis.secret.BlockTransactionObserver;
 import org.nem.nis.state.AccountState;
 import org.nem.nis.test.NisTestConstants;
 
-public abstract class AccountStateCachePruningObserverTest extends AbstractPruningObserverTest {
+// runs every test with and without historical data pruning
+@ParameterizedClass
+@ValueSource(booleans = {
+		true, false
+})
+public class AccountStateCachePruningObserverTest extends AbstractPruningObserverTest {
 	private static final int WEIGHTED_BALANCE_BLOCK_HISTORY = NisTestConstants.ESTIMATED_BLOCKS_PER_DAY;
 	private static final int OUTLINK_BLOCK_HISTORY = NisTestConstants.ESTIMATED_BLOCKS_PER_MONTH
 			+ NisTestConstants.ESTIMATED_BLOCKS_PER_DAY;
 
-	// region overrides
+	private final boolean pruneHistoricalData;
 
-	protected abstract boolean pruneHistoricalData();
+	public AccountStateCachePruningObserverTest(final boolean pruneHistoricalData) {
+		this.pruneHistoricalData = pruneHistoricalData;
+	}
+
+	// region overrides
 
 	@Override
 	protected BlockTransactionObserver createObserver(final NisCache nisCache) {
-		return new AccountStateCachePruningObserver(nisCache.getAccountStateCache(), this.pruneHistoricalData());
+		return new AccountStateCachePruningObserver(nisCache.getAccountStateCache(), this.pruneHistoricalData);
 	}
 
 	@Override
@@ -28,7 +39,7 @@ public abstract class AccountStateCachePruningObserverTest extends AbstractPruni
 		final int outlinkPruneHeight = (int) state;
 
 		// Assert:
-		if (0 != weightedBalancePruneHeight && this.pruneHistoricalData()) {
+		if (0 != weightedBalancePruneHeight && this.pruneHistoricalData) {
 			this.assertWeightedBalancePruning(nisCache, new BlockHeight(weightedBalancePruneHeight));
 		} else {
 			this.assertNoWeightedBalancePruning(nisCache);
@@ -41,7 +52,7 @@ public abstract class AccountStateCachePruningObserverTest extends AbstractPruni
 		}
 
 		// historical importances and weighted balances are pruned with the same frequency
-		if (0 != weightedBalancePruneHeight && this.pruneHistoricalData()) {
+		if (0 != weightedBalancePruneHeight && this.pruneHistoricalData) {
 			this.assertHistoricalImportancePruning(nisCache);
 		} else {
 			this.assertNoHistoricalImportancePruning(nisCache);
@@ -156,21 +167,5 @@ public abstract class AccountStateCachePruningObserverTest extends AbstractPruni
 
 	private static long createState(final int weightedBalancePruneHeight, final int outlinkPruneHeight) {
 		return ((long) weightedBalancePruneHeight) << 32 | outlinkPruneHeight;
-	}
-
-	public static class AccountStateCachePruningObserverTestWithHistoricalDataPruning extends AccountStateCachePruningObserverTest {
-
-		@Override
-		protected boolean pruneHistoricalData() {
-			return true;
-		}
-	}
-
-	public static class AccountStateCachePruningObserverTestWithoutHistoricalDataPruning extends AccountStateCachePruningObserverTest {
-
-		@Override
-		protected boolean pruneHistoricalData() {
-			return false;
-		}
 	}
 }

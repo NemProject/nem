@@ -2,7 +2,7 @@ package org.nem.core.crypto;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.Deserializer;
 import org.nem.core.test.Utils;
 
@@ -37,10 +37,12 @@ public class PublicKeyTest {
 		}));
 	}
 
-	@Test(expected = CryptoException.class)
+	@Test
 	public void cannotCreateAroundMalformedHexString() {
-		// Act:
-		PublicKey.fromHexString("22G75");
+		Assertions.assertThrows(CryptoException.class, () -> {
+			// Act:
+			PublicKey.fromHexString("22G75");
+		});
 	}
 
 	// endregion

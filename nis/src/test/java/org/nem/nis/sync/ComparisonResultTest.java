@@ -3,7 +3,7 @@ package org.nem.nis.sync;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.peer.NodeInteractionResult;
 
@@ -42,31 +42,37 @@ public class ComparisonResultTest {
 		MatcherAssert.assertThat(result.getRemoteHeight(), IsEqual.equalTo(new BlockHeight(66)));
 	}
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void commonBlockHeightCannotBeAccessedWhenCodeIsNotRemoteNotSynced() {
-		// Arrange:
-		final ComparisonResult result = createResultWithCode(ComparisonResult.Code.REMOTE_IS_SYNCED);
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final ComparisonResult result = createResultWithCode(ComparisonResult.Code.REMOTE_IS_SYNCED);
 
-		// Act:
-		result.getCommonBlockHeight();
+			// Act:
+			result.getCommonBlockHeight();
+		});
 	}
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void areChainsConsistentCannotBeAccessedWhenCodeIsNotRemoteNotSynced() {
-		// Arrange:
-		final ComparisonResult result = createResultWithCode(ComparisonResult.Code.REMOTE_IS_SYNCED);
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final ComparisonResult result = createResultWithCode(ComparisonResult.Code.REMOTE_IS_SYNCED);
 
-		// Act:
-		result.areChainsConsistent();
+			// Act:
+			result.areChainsConsistent();
+		});
 	}
 
-	@Test(expected = UnsupportedOperationException.class)
+	@Test
 	public void getRemoteHeightCannotBeAccessedWhenCodeIsRemoteHasNoBlocks() {
-		// Arrange:
-		final ComparisonResult result = createResultWithCode(ComparisonResult.Code.REMOTE_HAS_NO_BLOCKS);
+		Assertions.assertThrows(UnsupportedOperationException.class, () -> {
+			// Arrange:
+			final ComparisonResult result = createResultWithCode(ComparisonResult.Code.REMOTE_HAS_NO_BLOCKS);
 
-		// Act:
-		result.getRemoteHeight();
+			// Act:
+			result.getRemoteHeight();
+		});
 	}
 
 	private static ComparisonResult createResultWithCode(final ComparisonResult.Code code) {

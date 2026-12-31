@@ -5,14 +5,14 @@ import java.util.function.BiFunction;
 import java.util.stream.IntStream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.messages.PlainMessage;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.*;
 import org.nem.core.time.TimeInstant;
 
-public class AbstractTransactionFeeCalculatorTest {
+public abstract class AbstractTransactionFeeCalculatorTest {
 	private static final long FEE_UNIT = 2;
 	protected static BlockHeight DEFAULT_HEIGHT;
 
@@ -93,7 +93,8 @@ public class AbstractTransactionFeeCalculatorTest {
 
 	// region calculateMinimumFee - multisig aggregate modification
 
-	public static class MultisigAggregateModificationMinimumFeeCalculation {
+	@Nested
+	public class MultisigAggregateModificationMinimumFeeCalculation {
 		private static final Boolean MIN_COSIGNATORIES_MODIFICATION_PRESENT = true;
 		private static BiFunction<Integer, Boolean, Amount> CALCULATOR = MultisigAggregateModificationMinimumFeeCalculation::calculateExpectedFee;
 
@@ -177,7 +178,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class ImportanceTransferMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
+	@Nested
+	public class ImportanceTransferMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -185,7 +187,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MultisigMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
+	@Nested
+	public class MultisigMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -193,7 +196,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MultisigSignatureMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
+	@Nested
+	public class MultisigSignatureMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -201,7 +205,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class ProvisionNamespaceMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
+	@Nested
+	public class ProvisionNamespaceMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
 		protected static long DEFAULT_FEE;
 
 		@Override
@@ -219,7 +224,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MosaicDefinitionCreationMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
+	@Nested
+	public class MosaicDefinitionCreationMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
 		protected static long DEFAULT_FEE;
 
 		@Override
@@ -237,7 +243,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MosaicSupplyChangeMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
+	@Nested
+	public class MosaicSupplyChangeMinimumFeeCalculation extends DefaultMinimumFeeCalculation {
 		protected static long DEFAULT_FEE;
 
 		@Override
@@ -300,7 +307,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		protected abstract Transaction createTransaction();
 	}
 
-	public static class TransferIsValidCalculation extends DefaultIsValidCalculation {
+	@Nested
+	public class TransferIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -308,9 +316,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MultisigAggregateModificationWithoutMinCosignatoriesModificationIsValidCalculation
-			extends
-				DefaultIsValidCalculation {
+	@Nested
+	public class MultisigAggregateModificationWithoutMinCosignatoriesModificationIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -318,7 +325,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MultisigAggregateModificationWithMinCosignatoriesModificationIsValidCalculation extends DefaultIsValidCalculation {
+	@Nested
+	public class MultisigAggregateModificationWithMinCosignatoriesModificationIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -326,7 +334,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class ImportanceTransferIsValidCalculation extends DefaultIsValidCalculation {
+	@Nested
+	public class ImportanceTransferIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -334,7 +343,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MultisigIsValidCalculation extends DefaultIsValidCalculation {
+	@Nested
+	public class MultisigIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -342,7 +352,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class ProvisionNamespaceIsValidCalculation extends DefaultIsValidCalculation {
+	@Nested
+	public class ProvisionNamespaceIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -350,7 +361,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MosaicDefinitionCreationIsValidCalculation extends DefaultIsValidCalculation {
+	@Nested
+	public class MosaicDefinitionCreationIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -358,7 +370,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MosaicSupplyChangeIsValidCalculation extends DefaultIsValidCalculation {
+	@Nested
+	public class MosaicSupplyChangeIsValidCalculation extends DefaultIsValidCalculation {
 
 		@Override
 		protected Transaction createTransaction() {
@@ -366,7 +379,8 @@ public class AbstractTransactionFeeCalculatorTest {
 		}
 	}
 
-	public static class MultisigSignatureIsValidCalculation {
+	@Nested
+	public class MultisigSignatureIsValidCalculation {
 		private static long MINIMUM_FEE = 6_000_000;
 		private static final int FORK_HEIGHT = 92000;
 

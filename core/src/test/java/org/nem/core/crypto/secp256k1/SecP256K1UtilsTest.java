@@ -3,7 +3,7 @@ package org.nem.core.crypto.secp256k1;
 import org.bouncycastle.crypto.params.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 
 public class SecP256K1UtilsTest {

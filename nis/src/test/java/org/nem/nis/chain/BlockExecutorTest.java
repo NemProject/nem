@@ -3,9 +3,7 @@ package org.nem.nis.chain;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.*;
 import org.nem.core.model.primitive.*;
@@ -15,12 +13,12 @@ import org.nem.nis.secret.*;
 import org.nem.nis.state.AccountState;
 import org.nem.nis.test.NisCacheFactory;
 
-@RunWith(Enclosed.class)
 public class BlockExecutorTest {
 
 	// region ExecutorAsExecuteProcessorTests / ExecutorAsUndoProcessorTests
 
-	public static class ExecutorAsExecuteProcessorTests extends AbstractBlockProcessorTest {
+	@Nested
+	public class ExecutorAsExecuteProcessorTests extends AbstractBlockProcessorTest {
 
 		@Override
 		protected NotificationTrigger getTrigger() {
@@ -46,7 +44,8 @@ public class BlockExecutorTest {
 		}
 	}
 
-	public static class ExecutorAsUndoProcessorTests extends AbstractBlockProcessorTest {
+	@Nested
+	public class ExecutorAsUndoProcessorTests extends AbstractBlockProcessorTest {
 
 		@Override
 		protected NotificationTrigger getTrigger() {
@@ -74,7 +73,8 @@ public class BlockExecutorTest {
 
 	// endregion
 
-	public static class UndoExecuteTransactionOrderTests {
+	@Nested
+	public class UndoExecuteTransactionOrderTests {
 
 		@Test
 		public void executeCallsExecuteOnAllTransactionsInForwardOrder() {

@@ -2,25 +2,29 @@ package org.nem.core.utils;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class CircularStackTest {
-	@Test(expected = IndexOutOfBoundsException.class)
+	@Test
 	public void peekOnEmptyStackThrowsException() {
-		// Arrange:
-		final CircularStack<Integer> intStack = this.createStack(3);
+		Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
+			// Arrange:
+			final CircularStack<Integer> intStack = this.createStack(3);
 
-		// Act:
-		intStack.peek();
+			// Act:
+			intStack.peek();
+		});
 	}
 
-	@Test(expected = IndexOutOfBoundsException.class)
+	@Test
 	public void popFromEmptyStackThrowsException() {
-		// Arrange:
-		final CircularStack<Integer> intStack = this.createStack(3);
+		Assertions.assertThrows(IndexOutOfBoundsException.class, () -> {
+			// Arrange:
+			final CircularStack<Integer> intStack = this.createStack(3);
 
-		// Act:
-		intStack.pop();
+			// Act:
+			intStack.pop();
+		});
 	}
 
 	@Test

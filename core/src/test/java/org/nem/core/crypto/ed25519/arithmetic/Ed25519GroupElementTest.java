@@ -4,7 +4,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class Ed25519GroupElementTest {
 
@@ -120,22 +120,26 @@ public class Ed25519GroupElementTest {
 		}
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toP2ThrowsIfGroupElementHasPrecompRepresentation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.PRECOMPUTED);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.PRECOMPUTED);
 
-		// Assert:
-		g.toP2();
+			// Assert:
+			g.toP2();
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toP2ThrowsIfGroupElementHasCachedRepresentation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.CACHED);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.CACHED);
 
-		// Assert:
-		g.toP2();
+			// Assert:
+			g.toP2();
+		});
 	}
 
 	@Test
@@ -197,31 +201,37 @@ public class Ed25519GroupElementTest {
 		}
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toP3ThrowsIfGroupElementHasP2Representation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.P2);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.P2);
 
-		// Assert:
-		g.toP3();
+			// Assert:
+			g.toP3();
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toP3ThrowsIfGroupElementHasPrecompRepresentation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.PRECOMPUTED);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.PRECOMPUTED);
 
-		// Assert:
-		g.toP3();
+			// Assert:
+			g.toP3();
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toP3ThrowsIfGroupElementHasCachedRepresentation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.CACHED);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.CACHED);
 
-		// Assert:
-		g.toP3();
+			// Assert:
+			g.toP3();
+		});
 	}
 
 	@Test
@@ -264,31 +274,37 @@ public class Ed25519GroupElementTest {
 		}
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toCachedThrowsIfGroupElementHasP2Representation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.P2);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.P2);
 
-		// Assert:
-		g.toCached();
+			// Assert:
+			g.toCached();
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toCachedThrowsIfGroupElementHasPrecompRepresentation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.PRECOMPUTED);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.PRECOMPUTED);
 
-		// Assert:
-		g.toCached();
+			// Assert:
+			g.toCached();
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void toCachedThrowsIfGroupElementHasP1P1Representation() {
-		// Arrange:
-		final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.P1xP1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Ed25519GroupElement g = MathUtils.toRepresentation(MathUtils.getRandomGroupElement(), CoordinateSystem.P1xP1);
 
-		// Assert:
-		g.toCached();
+			// Assert:
+			g.toCached();
+		});
 	}
 
 	@Test

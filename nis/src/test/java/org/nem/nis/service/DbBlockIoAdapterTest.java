@@ -3,7 +3,7 @@ package org.nem.nis.service;
 import java.util.MissingResourceException;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.Block;
 import org.nem.core.model.primitive.BlockHeight;
@@ -30,14 +30,16 @@ public class DbBlockIoAdapterTest {
 		Mockito.verify(context.blockDao, Mockito.only()).findByHeight(height);
 	}
 
-	@Test(expected = MissingResourceException.class)
+	@Test
 	public void getBlockAtThrowsExceptionIfBlockCannotBeFound() {
-		// Arrange:
-		final BlockHeight height = new BlockHeight(8);
-		final TestContext context = new TestContext();
+		Assertions.assertThrows(MissingResourceException.class, () -> {
+			// Arrange:
+			final BlockHeight height = new BlockHeight(8);
+			final TestContext context = new TestContext();
 
-		// Act:
-		context.blockIo.getBlockAt(height);
+			// Act:
+			context.blockIo.getBlockAt(height);
+		});
 	}
 
 	private static class TestContext {

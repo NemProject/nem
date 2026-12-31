@@ -6,7 +6,7 @@ import java.util.*;
 import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.Address;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.Utils;
@@ -87,28 +87,32 @@ public class HistoricalOutlinksTest {
 		MatcherAssert.assertThat(historicalOutlinks.getLastHistoricalOutlink().getHeight(), equalTo(new BlockHeight(1234)));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void removingAmountNotInOrderThrowsException() {
-		// Arrange:
-		final Address address = Utils.generateRandomAddress();
-		final HistoricalOutlinks historicalOutlinks = new HistoricalOutlinks();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Address address = Utils.generateRandomAddress();
+			final HistoricalOutlinks historicalOutlinks = new HistoricalOutlinks();
 
-		// Act:
-		historicalOutlinks.add(new BlockHeight(1234), address, Amount.fromNem(789));
-		historicalOutlinks.add(new BlockHeight(1234), address, Amount.fromNem(123));
-		historicalOutlinks.remove(new BlockHeight(1234), address, Amount.fromNem(789));
+			// Act:
+			historicalOutlinks.add(new BlockHeight(1234), address, Amount.fromNem(789));
+			historicalOutlinks.add(new BlockHeight(1234), address, Amount.fromNem(123));
+			historicalOutlinks.remove(new BlockHeight(1234), address, Amount.fromNem(789));
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void removingHeightNotInOrderThrowsException() {
-		// Arrange:
-		final Address address = Utils.generateRandomAddress();
-		final HistoricalOutlinks historicalOutlinks = new HistoricalOutlinks();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final Address address = Utils.generateRandomAddress();
+			final HistoricalOutlinks historicalOutlinks = new HistoricalOutlinks();
 
-		// Act:
-		historicalOutlinks.add(new BlockHeight(1234), address, Amount.fromNem(789));
-		historicalOutlinks.add(new BlockHeight(1235), address, Amount.fromNem(789));
-		historicalOutlinks.remove(new BlockHeight(1234), address, Amount.fromNem(789));
+			// Act:
+			historicalOutlinks.add(new BlockHeight(1234), address, Amount.fromNem(789));
+			historicalOutlinks.add(new BlockHeight(1235), address, Amount.fromNem(789));
+			historicalOutlinks.remove(new BlockHeight(1234), address, Amount.fromNem(789));
+		});
 	}
 
 	// endregion
@@ -183,7 +187,7 @@ public class HistoricalOutlinksTest {
 			MatcherAssert.assertThat(it.next().getAmount(), equalTo(Amount.fromNem(expectedAmount)));
 		}
 
-		Assert.assertFalse(it.hasNext());
+		Assertions.assertFalse(it.hasNext());
 	}
 
 	// endregion

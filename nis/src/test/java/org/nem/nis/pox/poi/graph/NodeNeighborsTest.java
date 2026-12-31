@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.NodeId;
 import org.nem.core.test.ExceptionAssert;
 import org.nem.nis.test.NisUtils;
@@ -31,10 +31,12 @@ public class NodeNeighborsTest {
 		MatcherAssert.assertThat(neighbors.toList(), IsEqual.equalTo(NisUtils.toNodeIdList(2, 3, 12)));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotCreateNodeNeighborsFromNonAscendingIds() {
-		// Assert:
-		new NodeNeighbors(NisUtils.toNodeIdArray(2, 12, 3));
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Assert:
+			new NodeNeighbors(NisUtils.toNodeIdArray(2, 12, 3));
+		});
 	}
 
 	// endregion
@@ -54,14 +56,16 @@ public class NodeNeighborsTest {
 		MatcherAssert.assertThat(neighbors.toList(), IsEqual.equalTo(NisUtils.toNodeIdList(2, 3, 6, 15, 20)));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotAddNeighborsInNonAscendingNodeIdOrder() {
-		// Arrange:
-		final NodeNeighbors neighbors = NisUtils.createNeighbors(1, 2);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final NodeNeighbors neighbors = NisUtils.createNeighbors(1, 2);
 
-		// Act:
-		neighbors.addNeighbor(new NodeId(6));
-		neighbors.addNeighbor(new NodeId(3));
+			// Act:
+			neighbors.addNeighbor(new NodeId(6));
+			neighbors.addNeighbor(new NodeId(3));
+		});
 	}
 
 	// endregion

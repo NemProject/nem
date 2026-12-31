@@ -2,7 +2,7 @@ package org.nem.nis.cache.delta;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.Address;
 import org.nem.core.test.*;
 import org.nem.nis.state.AccountState;

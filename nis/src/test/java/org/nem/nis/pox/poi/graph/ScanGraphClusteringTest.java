@@ -4,7 +4,7 @@ import java.util.*;
 import java.util.logging.Logger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.math.Matrix;
 import org.nem.core.model.primitive.*;

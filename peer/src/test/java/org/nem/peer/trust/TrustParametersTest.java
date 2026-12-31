@@ -2,7 +2,7 @@ package org.nem.peer.trust;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class TrustParametersTest {
 
@@ -72,30 +72,36 @@ public class TrustParametersTest {
 		MatcherAssert.assertThat(params.getAsDouble("d", 3.14), IsEqual.equalTo(3.14));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void unsetStringValueCannotBeRetrieved() {
-		// Arrange:
-		final TrustParameters params = new TrustParameters();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TrustParameters params = new TrustParameters();
 
-		// Act:
-		params.get("s");
+			// Act:
+			params.get("s");
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void unsetIntegerValueCannotBeRetrieved() {
-		// Arrange:
-		final TrustParameters params = new TrustParameters();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TrustParameters params = new TrustParameters();
 
-		// Act:
-		params.getAsInteger("i");
+			// Act:
+			params.getAsInteger("i");
+		});
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void unsetDoubleValueCannotBeRetrieved() {
-		// Arrange:
-		final TrustParameters params = new TrustParameters();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final TrustParameters params = new TrustParameters();
 
-		// Act:
-		params.getAsDouble("d");
+			// Act:
+			params.getAsDouble("d");
+		});
 	}
 }

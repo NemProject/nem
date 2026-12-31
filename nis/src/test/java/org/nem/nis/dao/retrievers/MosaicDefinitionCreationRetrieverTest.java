@@ -1,7 +1,7 @@
 package org.nem.nis.dao.retrievers;
 
 import java.util.*;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.nis.dao.ReadOnlyTransferDao;
 

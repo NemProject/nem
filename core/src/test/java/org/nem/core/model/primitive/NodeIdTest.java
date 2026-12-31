@@ -2,16 +2,18 @@ package org.nem.core.model.primitive;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class NodeIdTest {
 
 	// region constructor
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedAroundNegativeId() {
-		// Act:
-		new NodeId(-1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new NodeId(-1);
+		});
 	}
 
 	@Test

@@ -3,7 +3,7 @@ package org.nem.core.model.primitive;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.Utils;
 
@@ -21,10 +21,12 @@ public class BlockAmountTest {
 
 	// region constructor
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void cannotBeCreatedAroundNegativeAmount() {
-		// Act:
-		new BlockAmount(-1);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			new BlockAmount(-1);
+		});
 	}
 
 	@Test
@@ -75,13 +77,15 @@ public class BlockAmountTest {
 		MatcherAssert.assertThat(result, IsEqual.equalTo(new BlockAmount(0x1234L)));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void decrementZeroAmountThrowsException() {
-		// Arrange:
-		final BlockAmount amount = BlockAmount.ZERO;
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final BlockAmount amount = BlockAmount.ZERO;
 
-		// Act:
-		amount.decrement();
+			// Act:
+			amount.decrement();
+		});
 	}
 
 	// endregion

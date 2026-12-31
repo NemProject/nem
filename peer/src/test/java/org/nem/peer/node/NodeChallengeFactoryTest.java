@@ -2,7 +2,7 @@ package org.nem.peer.node;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class NodeChallengeFactoryTest {
 

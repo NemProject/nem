@@ -1,17 +1,14 @@
 package org.nem.core.model;
 
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.*;
 
-@RunWith(Enclosed.class)
 public class FeeUnitAwareTransactionFeeCalculatorTest extends AbstractTransactionFeeCalculatorTest {
 	private static Amount FEE_UNIT = Amount.fromMicroNem(50_000);
 
-	@BeforeClass
+	@BeforeAll
 	public static void setup() {
 		DEFAULT_HEIGHT = new BlockHeight(100);
 		final MosaicFeeInformationLookup lookup = AbstractTransactionFeeCalculatorTest.createMosaicFeeInformationLookup();
@@ -25,7 +22,7 @@ public class FeeUnitAwareTransactionFeeCalculatorTest extends AbstractTransactio
 				(numModification, hasMinCosignatoriesModification) -> weightWithFeeUnit(Amount.fromNem(10)));
 	}
 
-	@AfterClass
+	@AfterAll
 	public static void teardown() {
 		// note that we need to reset the fee calculator since JUnit isn't calling setup()
 		// for other fee calculator test classes for some reason
@@ -37,7 +34,8 @@ public class FeeUnitAwareTransactionFeeCalculatorTest extends AbstractTransactio
 		return Amount.fromMicroNem(FEE_UNIT.getNumMicroNem() * fee.getNumNem());
 	}
 
-	public static class TransferMinimumFeeCalculation {
+	@Nested
+	public class TransferMinimumFeeCalculation {
 		private static final long MIN_TRANSFER_FEE = 1;
 
 		// region transfer

@@ -7,8 +7,8 @@ import java.util.stream.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.*;
 import org.nem.core.model.Transaction;
@@ -22,14 +22,11 @@ import org.nem.nis.state.AccountState;
 import org.nem.nis.test.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-// JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
-@SuppressWarnings({
-		"deprecation", "rawtypes"
-})
+@ExtendWith(SpringExtension.class)
+@SuppressWarnings("rawtypes")
 public class TransferDaoTest {
 	private static final int USE_HASH = 1;
 	private static final int USE_ID = 2;
@@ -49,12 +46,12 @@ public class TransferDaoTest {
 
 	private Session session;
 
-	@Before
+	@BeforeEach
 	public void before() {
 		this.session = this.sessionFactory.openSession();
 	}
 
-	@After
+	@AfterEach
 	public void after() {
 		DbTestUtils.dbCleanup(this.session);
 		DbTestUtils.cacheCleanup(this.accountStateCache);

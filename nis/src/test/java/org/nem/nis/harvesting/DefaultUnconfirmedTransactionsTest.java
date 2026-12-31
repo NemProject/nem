@@ -1,13 +1,12 @@
 package org.nem.nis.harvesting;
 
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Nested;
 import org.nem.nis.cache.ReadOnlyNisCache;
 
-@RunWith(Enclosed.class)
 public class DefaultUnconfirmedTransactionsTest {
 
-	public static class DefaultUnconfirmedTransactionsMultisigTest extends UnconfirmedTransactionsMultisigTest {
+	@Nested
+	public class DefaultUnconfirmedTransactionsMultisigTest extends UnconfirmedTransactionsMultisigTest {
 		@Override
 		public UnconfirmedTransactions createUnconfirmedTransactions(final UnconfirmedStateFactory unconfirmedStateFactory,
 				final ReadOnlyNisCache nisCache) {
@@ -15,7 +14,8 @@ public class DefaultUnconfirmedTransactionsTest {
 		}
 	}
 
-	public static class DefaultUnconfirmedTransactionsFilterTest extends UnconfirmedTransactionsFilterTest {
+	@Nested
+	public class DefaultUnconfirmedTransactionsFilterTest extends UnconfirmedTransactionsFilterTest {
 		@Override
 		public UnconfirmedTransactions createUnconfirmedTransactions(final UnconfirmedStateFactory unconfirmedStateFactory,
 				final ReadOnlyNisCache nisCache) {
@@ -23,7 +23,8 @@ public class DefaultUnconfirmedTransactionsTest {
 		}
 	}
 
-	public static class DefaultUnconfirmedTransactionsStateDelegationTest extends UnconfirmedTransactionsStateDelegationTest {
+	@Nested
+	public class DefaultUnconfirmedTransactionsStateDelegationTest extends UnconfirmedTransactionsStateDelegationTest {
 		@Override
 		public UnconfirmedTransactions createUnconfirmedTransactions(final UnconfirmedStateFactory unconfirmedStateFactory,
 				final ReadOnlyNisCache nisCache) {
@@ -31,7 +32,8 @@ public class DefaultUnconfirmedTransactionsTest {
 		}
 	}
 
-	public static class DefaultUnconfirmedTransactionsOtherTest extends UnconfirmedTransactionsOtherTest {
+	@Nested
+	public class DefaultUnconfirmedTransactionsOtherTest extends UnconfirmedTransactionsOtherTest {
 		@Override
 		public UnconfirmedTransactions createUnconfirmedTransactions(final UnconfirmedStateFactory unconfirmedStateFactory,
 				final ReadOnlyNisCache nisCache) {

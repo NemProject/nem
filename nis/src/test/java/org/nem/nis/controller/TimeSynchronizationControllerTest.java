@@ -3,7 +3,7 @@ package org.nem.nis.controller;
 import java.util.function.Function;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.node.Node;
 import org.nem.core.test.*;

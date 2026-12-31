@@ -3,7 +3,7 @@ package org.nem.nis.state;
 import java.util.NoSuchElementException;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.Utils;
 
@@ -72,38 +72,42 @@ public class HistoricalOutlinkTest {
 		MatcherAssert.assertThat(historicalOutlink.size(), IsEqual.equalTo(0));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void removingOutlinksInWrongOrderThrowsException() {
-		// Arrange:
-		final BlockHeight blockHeight = new BlockHeight(1234);
-		final HistoricalOutlink historicalOutlink = new HistoricalOutlink(blockHeight);
-		final AccountLink accountLink1 = new AccountLink(blockHeight, Amount.fromNem(789), Utils.generateRandomAddress());
-		final AccountLink accountLink2 = new AccountLink(blockHeight, Amount.fromNem(456), Utils.generateRandomAddress());
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final BlockHeight blockHeight = new BlockHeight(1234);
+			final HistoricalOutlink historicalOutlink = new HistoricalOutlink(blockHeight);
+			final AccountLink accountLink1 = new AccountLink(blockHeight, Amount.fromNem(789), Utils.generateRandomAddress());
+			final AccountLink accountLink2 = new AccountLink(blockHeight, Amount.fromNem(456), Utils.generateRandomAddress());
 
-		// Act:
-		historicalOutlink.add(accountLink1);
-		historicalOutlink.add(accountLink2);
-		historicalOutlink.remove(accountLink1);
-		historicalOutlink.remove(accountLink2);
+			// Act:
+			historicalOutlink.add(accountLink1);
+			historicalOutlink.add(accountLink2);
+			historicalOutlink.remove(accountLink1);
+			historicalOutlink.remove(accountLink2);
 
-		// Assert:
-		MatcherAssert.assertThat(historicalOutlink.getHeight(), IsEqual.equalTo(blockHeight));
-		MatcherAssert.assertThat(historicalOutlink.size(), IsEqual.equalTo(0));
+			// Assert:
+			MatcherAssert.assertThat(historicalOutlink.getHeight(), IsEqual.equalTo(blockHeight));
+			MatcherAssert.assertThat(historicalOutlink.size(), IsEqual.equalTo(0));
+		});
 	}
 
-	@Test(expected = NoSuchElementException.class)
+	@Test
 	public void removingFromEmptyThrowsException() {
-		// Arrange:
-		final BlockHeight blockHeight = new BlockHeight(1234);
-		final HistoricalOutlink historicalOutlink = new HistoricalOutlink(blockHeight);
-		final AccountLink accountLink1 = new AccountLink(blockHeight, Amount.fromNem(789), Utils.generateRandomAddress());
+		Assertions.assertThrows(NoSuchElementException.class, () -> {
+			// Arrange:
+			final BlockHeight blockHeight = new BlockHeight(1234);
+			final HistoricalOutlink historicalOutlink = new HistoricalOutlink(blockHeight);
+			final AccountLink accountLink1 = new AccountLink(blockHeight, Amount.fromNem(789), Utils.generateRandomAddress());
 
-		// Act:
-		historicalOutlink.remove(accountLink1);
+			// Act:
+			historicalOutlink.remove(accountLink1);
 
-		// Assert:
-		MatcherAssert.assertThat(historicalOutlink.getHeight(), IsEqual.equalTo(blockHeight));
-		MatcherAssert.assertThat(historicalOutlink.size(), IsEqual.equalTo(0));
+			// Assert:
+			MatcherAssert.assertThat(historicalOutlink.getHeight(), IsEqual.equalTo(blockHeight));
+			MatcherAssert.assertThat(historicalOutlink.size(), IsEqual.equalTo(0));
+		});
 	}
 
 	// endregion

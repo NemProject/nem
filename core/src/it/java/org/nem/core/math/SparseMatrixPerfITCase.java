@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 import java.util.logging.Logger;
 import no.uib.cipr.matrix.DenseVector;
 import no.uib.cipr.matrix.sparse.CompRowMatrix;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class SparseMatrixPerfITCase {
 	private static final Logger LOGGER = Logger.getLogger(SparseMatrixPerfITCase.class.getName());

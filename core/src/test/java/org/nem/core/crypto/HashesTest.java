@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.function.Function;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.test.Utils;
 
 public class HashesTest {

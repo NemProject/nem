@@ -6,7 +6,7 @@ import java.util.function.*;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.serialization.*;
 import org.nem.core.test.*;
@@ -381,16 +381,20 @@ public class AddressTest {
 		this.assertAddressRoundTripInMode(AddressEncoding.PUBLIC_KEY, true, false);
 	}
 
-	@Test(expected = MissingRequiredPropertyException.class)
+	@Test
 	public void cannotReadNullAddressWithCompressedEncoding() {
-		// Act:
-		Address.readFrom(createEmptyDeserializer(), "address", AddressEncoding.COMPRESSED);
+		Assertions.assertThrows(MissingRequiredPropertyException.class, () -> {
+			// Act:
+			Address.readFrom(createEmptyDeserializer(), "address", AddressEncoding.COMPRESSED);
+		});
 	}
 
-	@Test(expected = MissingRequiredPropertyException.class)
+	@Test
 	public void cannotReadNullAddressWithPublicKeyEncoding() {
-		// Act:
-		Address.readFrom(createEmptyDeserializer(), "address", AddressEncoding.PUBLIC_KEY);
+		Assertions.assertThrows(MissingRequiredPropertyException.class, () -> {
+			// Act:
+			Address.readFrom(createEmptyDeserializer(), "address", AddressEncoding.PUBLIC_KEY);
+		});
 	}
 
 	@Test

@@ -2,7 +2,7 @@ package org.nem.nis.sync;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
 import org.nem.core.model.primitive.*;
@@ -47,13 +47,15 @@ public class BlockChainComparerTest {
 
 	// region last block comparison
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void localBlockChainMustHaveAtLeastOneBlock() {
-		// Arrange:
-		final BlockChainComparer comparer = createBlockChainComparer();
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Arrange:
+			final BlockChainComparer comparer = createBlockChainComparer();
 
-		// Act:
-		comparer.compare(new MockBlockLookup(null), new MockBlockLookup(createVerifiableBlock(7)));
+			// Act:
+			comparer.compare(new MockBlockLookup(null), new MockBlockLookup(createVerifiableBlock(7)));
+		});
 	}
 
 	@Test

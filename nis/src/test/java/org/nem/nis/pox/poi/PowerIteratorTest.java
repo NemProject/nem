@@ -2,7 +2,7 @@ package org.nem.nis.pox.poi;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.math.*;
 
 public class PowerIteratorTest {
@@ -30,8 +30,8 @@ public class PowerIteratorTest {
 		// Assert:
 		MatcherAssert.assertThat(iterator.hasConverged(), IsEqual.equalTo(false));
 		MatcherAssert.assertThat(result.size(), IsEqual.equalTo(2));
-		Assert.assertEquals(1.00, result.absSum(), 0.1);
-		Assert.assertEquals(3.00, result.getAt(0) / result.getAt(1), 0.1);
+		Assertions.assertEquals(1.00, result.absSum(), 0.1);
+		Assertions.assertEquals(3.00, result.getAt(0) / result.getAt(1), 0.1);
 	}
 
 	@Test
@@ -46,8 +46,8 @@ public class PowerIteratorTest {
 		// Assert:
 		MatcherAssert.assertThat(iterator.hasConverged(), IsEqual.equalTo(true));
 		MatcherAssert.assertThat(result.size(), IsEqual.equalTo(2));
-		Assert.assertEquals(1.00, result.absSum(), 0.001);
-		Assert.assertEquals(3.00, result.getAt(0) / result.getAt(1), 0.001);
+		Assertions.assertEquals(1.00, result.absSum(), 0.001);
+		Assertions.assertEquals(3.00, result.getAt(0) / result.getAt(1), 0.001);
 	}
 
 	private static PowerIterator createTestIterator(final int maxIterations, final double epsilon) {

@@ -5,8 +5,8 @@ import java.util.concurrent.CompletableFuture;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;
@@ -28,11 +28,10 @@ import org.nem.nis.test.*;
 import org.nem.specific.deploy.NisConfiguration;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@ExtendWith(SpringExtension.class)
 public class NisMainTest {
 	private static final PrivateKey TEST_ADDRESS1_PK = PrivateKey
 			.fromHexString("a19b6703da86ea9b09fba1d1f5be83f0f77dae11d946d4b4175845225e0254d0");
@@ -65,12 +64,12 @@ public class NisMainTest {
 
 	private Session session;
 
-	@Before
+	@BeforeEach
 	public void before() {
 		this.session = this.sessionFactory.openSession();
 	}
 
-	@After
+	@AfterEach
 	public void after() {
 		DbTestUtils.dbCleanup(this.session);
 		this.mosaicIdCache.clear();

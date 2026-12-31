@@ -2,7 +2,7 @@ package org.nem.nis.validators.transaction;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.nis.ForkConfiguration;
 
 public class TSingleTransactionValidatorTest {

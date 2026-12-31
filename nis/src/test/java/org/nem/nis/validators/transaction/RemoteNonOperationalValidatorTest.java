@@ -3,9 +3,7 @@ package org.nem.nis.validators.transaction;
 import java.util.Arrays;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.model.*;
 import org.nem.core.model.primitive.*;
@@ -18,7 +16,6 @@ import org.nem.nis.state.*;
 import org.nem.nis.test.ValidationStates;
 import org.nem.nis.validators.*;
 
-@RunWith(Enclosed.class)
 public class RemoteNonOperationalValidatorTest {
 	private static final long FORK_HEIGHT_MOSAIC_REDEFINITION = new BlockHeight(
 			BlockMarkerConstants.MOSAIC_REDEFINITION_FORK(NetworkInfos.getTestNetworkInfo().getVersion() << 24)).getRaw();
@@ -116,7 +113,8 @@ public class RemoteNonOperationalValidatorTest {
 
 	// region non importance transfer
 
-	public static class NonImportanceTransferValidationTest extends DefaultTransactionValidationTest {
+	@Nested
+	public class NonImportanceTransferValidationTest extends DefaultTransactionValidationTest {
 
 		@Test
 		public void transferContainingDeactivatingRemoteAccountAsOtherIsNotValid() {
@@ -177,7 +175,8 @@ public class RemoteNonOperationalValidatorTest {
 
 	// region importance transfer
 
-	public static class ImportanceTransferValidationTest extends DefaultTransactionValidationTest {
+	@Nested
+	public class ImportanceTransferValidationTest extends DefaultTransactionValidationTest {
 
 		@Test
 		public void transferContainingRemoteAccountAsOtherIsValid() {

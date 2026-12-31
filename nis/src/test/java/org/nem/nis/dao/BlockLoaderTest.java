@@ -5,8 +5,8 @@ import java.util.stream.IntStream;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
 import org.hibernate.*;
-import org.junit.*;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nem.core.model.Transaction;
 import org.nem.core.model.primitive.BlockHeight;
 import org.nem.core.test.RandomTransactionFactory;
@@ -16,11 +16,10 @@ import org.nem.nis.mappers.AccountDaoLookupAdapter;
 import org.nem.nis.test.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @ContextConfiguration(classes = TestConf.class)
-@RunWith(SpringJUnit4ClassRunner.class)
-@SuppressWarnings("deprecation") // JUnit 4 support is deprecated in Spring 7; JUnit Jupiter replaces it in Phase 6
+@ExtendWith(SpringExtension.class)
 public class BlockLoaderTest {
 	@Autowired
 	private AccountDao accountDao;
@@ -36,12 +35,12 @@ public class BlockLoaderTest {
 
 	private Session session;
 
-	@Before
+	@BeforeEach
 	public void before() {
 		this.session = this.sessionFactory.openSession();
 	}
 
-	@After
+	@AfterEach
 	public void after() {
 		DbTestUtils.dbCleanup(this.session);
 		this.mosaicIdCache.clear();

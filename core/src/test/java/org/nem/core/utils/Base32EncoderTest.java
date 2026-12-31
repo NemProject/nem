@@ -2,7 +2,7 @@ package org.nem.core.utils;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 
 public class Base32EncoderTest {
 
@@ -28,10 +28,12 @@ public class Base32EncoderTest {
 		MatcherAssert.assertThat(Base32Encoder.getString(ENCODED_CURRENCY_SYMBOLS_BYTES), IsEqual.equalTo("ETBKFYUCVQ======"));
 	}
 
-	@Test(expected = IllegalArgumentException.class)
+	@Test
 	public void malformedStringCannotBeDecoded() {
-		// Act:
-		Base32Encoder.getBytes("BAD STRING)(*&^%$#@!");
+		Assertions.assertThrows(IllegalArgumentException.class, () -> {
+			// Act:
+			Base32Encoder.getBytes("BAD STRING)(*&^%$#@!");
+		});
 	}
 
 	@Test

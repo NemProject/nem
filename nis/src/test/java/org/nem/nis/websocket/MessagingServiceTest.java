@@ -3,9 +3,8 @@ package org.nem.nis.websocket;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.junit.Test;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.nem.core.crypto.Hash;
 import org.nem.core.model.*;
@@ -29,12 +28,12 @@ import org.nem.nis.service.AccountMetaDataFactory;
 import org.nem.nis.service.MosaicInfoFactory;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 
-@RunWith(Enclosed.class)
 public class MessagingServiceTest {
 
 	// region misc forwarding
 
-	public static class MiscForwarding {
+	@Nested
+	public class MiscForwarding {
 		@Test
 		public void pushAccountNotifiesProperAccount() {
 			// Arrange:
@@ -124,7 +123,8 @@ public class MessagingServiceTest {
 
 	// region UnconfirmedTransactionListener
 
-	public static class UnconfirmedTransactionListenerTests {
+	@Nested
+	public class UnconfirmedTransactionListenerTests {
 		@Test
 		public void pushingTransactionForwardsToMessagingTemplate() {
 			// Arrange:
@@ -277,7 +277,8 @@ public class MessagingServiceTest {
 		}
 	}
 
-	public static class NormalPushTransactionTests extends AbstractPushTransactionTests {
+	@Nested
+	public class NormalPushTransactionTests extends AbstractPushTransactionTests {
 		@Override
 		protected Transaction wrapTransaction(final Transaction transaction) {
 			return transaction;
@@ -292,7 +293,8 @@ public class MessagingServiceTest {
 		}
 	}
 
-	public static class MultisigNonObservingPushTransactionTests extends AbstractPushTransactionTests {
+	@Nested
+	public class MultisigNonObservingPushTransactionTests extends AbstractPushTransactionTests {
 		final Account issuer = Utils.generateRandomAccount();
 
 		@Override
@@ -312,7 +314,8 @@ public class MessagingServiceTest {
 		}
 	}
 
-	public static class MultisigObservingPushTransactionTests extends AbstractPushTransactionTests {
+	@Nested
+	public class MultisigObservingPushTransactionTests extends AbstractPushTransactionTests {
 		final Account issuer = Utils.generateRandomAccount();
 
 		@Override
@@ -556,14 +559,16 @@ public class MessagingServiceTest {
 		}
 	}
 
-	public static class BlockWithNormalTransactions extends AbstractPushBlockTests {
+	@Nested
+	public class BlockWithNormalTransactions extends AbstractPushBlockTests {
 		@Override
 		protected Transaction wrapTransaction(final Transaction transaction) {
 			return transaction;
 		}
 	}
 
-	public static class BlockWithMultisigTransactions extends AbstractPushBlockTests {
+	@Nested
+	public class BlockWithMultisigTransactions extends AbstractPushBlockTests {
 		final Account issuer = Utils.generateRandomAccount();
 
 		@Override
@@ -576,7 +581,8 @@ public class MessagingServiceTest {
 
 	// region pushBlocks
 
-	private static class PushBlockTests {
+	@Nested
+	public class PushBlockTests {
 		@Test
 		public void pushBlocksNotifiesAboutHeight() {
 			// Arrange:
@@ -589,7 +595,7 @@ public class MessagingServiceTest {
 			// Assert:
 			Mockito.verify(testContext.messagingTemplate, Mockito.times(1)).convertAndSend("/blocks/new", new BlockHeight(123));
 			for (final Block block : peerChain) {
-				Mockito.verify(testContext.messagingTemplate, Mockito.times(1)).convertAndSend("/block", block);
+				Mockito.verify(testContext.messagingTemplate, Mockito.times(1)).convertAndSend("/blocks", block);
 			}
 		}
 	}

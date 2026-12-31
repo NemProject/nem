@@ -3,7 +3,7 @@ package org.nem.nis.controller.acceptance;
 import net.minidev.json.JSONObject;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.connect.ErrorResponseDeserializerUnion;
 import org.nem.core.crypto.*;
 import org.nem.core.model.*;

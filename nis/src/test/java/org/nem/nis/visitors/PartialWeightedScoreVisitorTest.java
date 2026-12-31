@@ -2,7 +2,7 @@ package org.nem.nis.visitors;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.Block;
 import org.nem.core.model.primitive.BlockChainScore;
 import org.nem.nis.test.*;

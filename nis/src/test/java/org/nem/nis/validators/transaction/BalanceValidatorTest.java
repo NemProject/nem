@@ -4,9 +4,7 @@ import java.util.*;
 import java.util.function.Function;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.IsEqual;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.*;
 import org.nem.core.model.mosaic.*;
 import org.nem.core.model.namespace.Namespace;
@@ -18,12 +16,12 @@ import org.nem.nis.cache.*;
 import org.nem.nis.test.*;
 import org.nem.nis.validators.*;
 
-@RunWith(Enclosed.class)
 public class BalanceValidatorTest {
 	// id of a mosaic with a (xem) levy
 	private static final int MOSAIC_WITH_LEVY_ID = 999;
 
-	public static class NoBalanceChangeBalanceValidatorTest {
+	@Nested
+	public class NoBalanceChangeBalanceValidatorTest {
 
 		@Test
 		public void otherNotificationsAreIgnored() {
@@ -42,7 +40,8 @@ public class BalanceValidatorTest {
 
 	// region fee only
 
-	public static class FeeOnlyTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
+	@Nested
+	public class FeeOnlyTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final int balanceDelta, final Function<Amount, Account> createAccount) {
@@ -57,7 +56,8 @@ public class BalanceValidatorTest {
 
 	// region levy only
 
-	public static class SingleTransferTransactionMosaicBalanceWithLevyValidatorTest extends AbstractBalanceValidatorTest {
+	@Nested
+	public class SingleTransferTransactionMosaicBalanceWithLevyValidatorTest extends AbstractBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final int balanceDelta, final Function<Amount, Account> createAccount) {
@@ -78,7 +78,8 @@ public class BalanceValidatorTest {
 
 	// region fee and single transfer
 
-	public static class FeeAndSingleTransferTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
+	@Nested
+	public class FeeAndSingleTransferTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final int balanceDelta, final Function<Amount, Account> createAccount) {
@@ -94,7 +95,8 @@ public class BalanceValidatorTest {
 		}
 	}
 
-	public static class FeeAndSingleSelfTransferTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
+	@Nested
+	public class FeeAndSingleSelfTransferTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final int balanceDelta, final Function<Amount, Account> createAccount) {
@@ -113,7 +115,8 @@ public class BalanceValidatorTest {
 
 	// region fee and multiple transfers
 
-	public static class FeeAndMultipleTransfersTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
+	@Nested
+	public class FeeAndMultipleTransfersTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final int balanceDelta, final Function<Amount, Account> createAccount) {
@@ -173,7 +176,8 @@ public class BalanceValidatorTest {
 
 	// region fee and multiple transfers from multiple senders
 
-	public static class FeeAndMultipleTransfersFromMultipleSendersTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
+	@Nested
+	public class FeeAndMultipleTransfersFromMultipleSendersTransactionBalanceValidatorTest extends AbstractBalanceValidatorTest {
 
 		@Override
 		protected Transaction createTransaction(final int balanceDelta, final Function<Amount, Account> createAccount) {

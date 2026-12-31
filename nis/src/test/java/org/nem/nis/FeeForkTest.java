@@ -2,7 +2,7 @@ package org.nem.nis;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.BlockHeight;
 
 public class FeeForkTest {

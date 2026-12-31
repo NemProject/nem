@@ -4,7 +4,7 @@ import java.security.SecureRandom;
 import java.util.*;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.node.*;
 import org.nem.core.test.*;

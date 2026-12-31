@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.logging.Logger;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
+import org.junit.jupiter.api.*;
 import org.mockito.Mockito;
 import org.nem.core.connect.FatalPeerException;
 import org.nem.core.crypto.HashChain;

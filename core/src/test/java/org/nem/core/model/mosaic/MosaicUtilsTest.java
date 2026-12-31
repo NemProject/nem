@@ -2,13 +2,10 @@ package org.nem.core.model.mosaic;
 
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.*;
-import org.junit.*;
-import org.junit.experimental.runners.Enclosed;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.*;
 import org.nem.core.model.primitive.*;
 import org.nem.core.test.ExceptionAssert;
 
-@RunWith(Enclosed.class)
 public class MosaicUtilsTest {
 
 	// region add / tryAdd
@@ -53,7 +50,8 @@ public class MosaicUtilsTest {
 		protected abstract void assertCanAdd(final int divisibility, final long s1, final long s2, final long expectedSum);
 	}
 
-	public static class AddTest extends AddBaseTest {
+	@Nested
+	public class AddTest extends AddBaseTest {
 
 		@Override
 		protected void assertCannotAdd(final int divisibility, final long s1, final long s2) {
@@ -72,7 +70,8 @@ public class MosaicUtilsTest {
 		}
 	}
 
-	public static class TryAddTest extends AddBaseTest {
+	@Nested
+	public class TryAddTest extends AddBaseTest {
 
 		@Override
 		protected void assertCannotAdd(final int divisibility, final long s1, final long s2) {
@@ -95,7 +94,8 @@ public class MosaicUtilsTest {
 
 	// endregion
 
-	public static class ConversionTest {
+	@Nested
+	public class ConversionTest {
 
 		// region toSupply
 
